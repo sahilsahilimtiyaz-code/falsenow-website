@@ -25,12 +25,14 @@ window.FALSENOW_DATA = {
     youtubeChannelUrl: 'https://www.youtube.com/@FalseNow',
     youtubeSubscribeUrl: 'https://www.youtube.com/@FalseNow?sub_confirmation=1',
 
-    // Option A (Recommended if FormSubmit is blocked): Free key from https://web3forms.com
+    // Option A (Recommended): Free instant key from https://web3forms.com (enter sahilsahilimtiyaz@gmail.com)
     web3formsAccessKey: '',
 
-    // Option B (Zero-signup default): FormSubmit.co sends directly to sahilsahilimtiyaz@gmail.com
-    formSubmitEndpoint: 'https://formsubmit.co/ajax/sahilsahilimtiyaz@gmail.com',
-    formSubmitHtmlAction: 'https://formsubmit.co/sahilsahilimtiyaz@gmail.com',
+    // Option B: Formspree endpoint (e.g. 'https://formspree.io/f/your_id')
+    formspreeEndpoint: '',
+
+    // Option C: Vercel same-origin serverless handler (uses Vercel env vars when set, otherwise graceful mailto/Gmail compose)
+    vercelContactRoute: '/api/contact',
 
     // Real downloadable Dossier PDF
     dossierDownloadUrl: 'downloads/FalseNow-Classified-Lore-Dossier.pdf',
@@ -668,7 +670,20 @@ window.FALSENOW_DATA = {
           'Category exclusivity across the episode’s release cycle'
         ]
       }
-    ]
+    ],
+    askAnything: {
+      kicker: 'Open Studio Inbox',
+      title: 'Ask Anything — Message @FalseNow Directly',
+      description:
+        'Not looking for a sponsorship package? Ask a physics question, suggest an episode topic for Octavian & Vera, pitch a collaboration, or just tell me what you think.',
+      ctaLabel: 'Open Ask Anything Form',
+      topics: [
+        'Physics or Episode Question',
+        'Suggest an Episode Topic',
+        'Creator Collaboration',
+        'Feedback or General Note'
+      ]
+    }
   },
 
   // --------------------------------------------------------------------------
@@ -689,8 +704,8 @@ window.FALSENOW_DATA = {
     privacy: {
       title: 'Privacy Policy',
       paragraphs: [
-        'FalseNow (@FalseNow) respects your privacy. We collect only the information you voluntarily submit through our dossier signup, premiere alert, contact, or sponsorship forms.',
-        'Form submissions are forwarded directly to sahilsahilimtiyaz@gmail.com via FormSubmit.co solely to deliver requested resources or reply to your message. We never sell or rent personal data.',
+        'FalseNow (@FalseNow) respects your privacy. We collect only the information you voluntarily submit through our dossier signup, premiere alert, Ask Anything, contact, or sponsorship forms.',
+        'Form submissions are sent directly to sahilsahilimtiyaz@gmail.com (via our configured delivery endpoint or your chosen email client) solely to deliver requested resources or reply to your message. We never sell or rent personal data.',
         'Clicking a YouTube Facade player loads YouTube’s official embed iframe, which is subject to Google/YouTube’s privacy and cookie policies. If Google AdSense is enabled in Research Dossiers, standard advertising cookies may apply.',
         'For privacy inquiries or data removal requests, email sahilsahilimtiyaz@gmail.com.'
       ]

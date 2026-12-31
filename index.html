@@ -45,8 +45,9 @@
   <link rel="stylesheet" href="styles/main.css" />
 </head>
 <body>
-  <!-- Scroll Progress Hairline -->
+  <!-- Scroll Progress Hairline & Subtle Architectural Grid -->
   <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+  <div class="cosmos-grid" aria-hidden="true"></div>
 
   <!-- ==================== TOP GLASS HEADER ==================== -->
   <header id="site-header" class="site-header">
@@ -71,7 +72,7 @@
       </nav>
 
       <div class="header-cta">
-        <a href="#partners" class="nav-sponsor-link">Sponsor</a>
+        <a href="#partners" class="nav-sponsor-link">Ask &amp; Sponsor</a>
         <a
           id="header-yt-subscribe"
           href="https://www.youtube.com/@FalseNow?sub_confirmation=1"
@@ -121,7 +122,7 @@
         <div class="footer-col">
           <h3>Studio</h3>
           <ul class="footer-links">
-            <li><a href="#partners">Partners &amp; Media Kit</a></li>
+            <li><a href="#partners">Partners &amp; Ask Anything</a></li>
             <li><a href="#about">About @FalseNow</a></li>
             <li><a href="#contact">Contact</a></li>
             <li>
@@ -188,11 +189,12 @@
       <p id="notify-modal-desc" class="modal-copy">
         Receive an email alert whenever a new @FalseNow episode premieres, along with the free Season 1 Lore &amp; Physics Dossier PDF.
       </p>
-      <form id="notify-form" action="https://formsubmit.co/sahilsahilimtiyaz@gmail.com" method="POST" class="modal-form">
+      <form id="notify-form" class="modal-form">
         <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
         <input type="email" name="email" required placeholder="you@domain.com" class="input-dark" aria-label="Email address" />
         <button type="submit" class="btn btn-amber btn-lg btn-shimmer">Send Premiere Alert</button>
       </form>
+      <div id="notify-compose-fallback" class="form-compose-host"></div>
     </div>
   </div>
 

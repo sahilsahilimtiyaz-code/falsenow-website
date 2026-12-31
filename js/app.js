@@ -13,6 +13,7 @@
   let episodeSearch = '';
   let codexFilter = 'All';
   let codexSearch = '';
+  let partnerFormMode = 'sponsor';
   let toastTimer = null;
   let revealObserver = null;
 
@@ -42,76 +43,113 @@
   }
 
   // --------------------------------------------------------------------------
-  // Real Email Delivery to sahilsahilimtiyaz@gmail.com (Web3Forms / FormSubmit)
+  // Resilient Email Delivery to sahilsahilimtiyaz@gmail.com
+  // Never redirects to dead external services; uses API when configured or clean in-page compose
   // --------------------------------------------------------------------------
-  async function sendToOwnerEmail(formEl, payload) {
-    const cfg = D().config;
-
-    // If user configured a free Web3Forms access key, use Web3Forms (zero activation/CORS issues)
-    if (cfg.web3formsAccessKey) {
-      const res = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: cfg.web3formsAccessKey,
-          subject: payload._subject || 'New @FalseNow Website Submission',
-          from_name: '@FalseNow Website',
-          ...payload
-        })
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok || !json.success) {
-        throw new Error(json.message || `HTTP ${res.status}`);
-      }
-      return { status: 'sent', data: json };
-    }
-
-    // FormSubmit.co via FormData (avoids CORS preflight OPTIONS block)
-    const fd = new FormData();
-    Object.entries(payload).forEach(([k, v]) => fd.append(k, String(v ?? '')));
-    fd.append('_template', 'table');
-    fd.append('_honey', '');
-    fd.append('source_page', window.location.hash || '#home');
-
-    const res = await fetch(cfg.formSubmitEndpoint, {
-      method: 'POST',
-      headers: { Accept: 'application/json' },
-      body: fd
+  function buildEmailComposeLinks(subject, payload) {
+    const to = D().config.contactEmail;
+    const lines = [];
+    Object.entries(payload).forEach(([k, v]) => {
+      if (k === '_subject' || k === '_honey' || !String(v || '').trim()) return;
+      const label = k.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      lines.push(`${label}: ${String(v).trim()}`);
     });
-
-    const data = await res.json().catch(() => ({}));
-    const msg = String(data.message || '');
-
-    if (msg.toLowerCase().includes('activat')) {
-      return { status: 'activation_needed', message: msg };
-    }
-    if (!res.ok || data.success === 'false' || data.success === false) {
-      throw new Error(msg || `HTTP ${res.status}`);
-    }
-    return { status: 'sent', data };
+    const bodyText = lines.join('\n');
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+    const mailtoUrl = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+    return { to, subject, bodyText, gmailUrl, mailtoUrl };
   }
 
-  function submitNativeFormFallback(formEl, subject) {
-    // Standard browser HTML POST bypasses JS fetch CORS/adblocker restrictions
-    let subjInput = formEl.querySelector('input[name="_subject"]');
-    if (!subjInput) {
-      subjInput = document.createElement('input');
-      subjInput.type = 'hidden';
-      subjInput.name = '_subject';
-      formEl.appendChild(subjInput);
-    }
-    subjInput.value = subject;
+  function renderComposeDrawer(hostEl, subject, payload, noteTitle, noteCopy) {
+    if (!hostEl) return;
+    const links = buildEmailComposeLinks(subject, payload);
+    const title = noteTitle || `Ready to send to ${links.to}`;
+    const copy =
+      noteCopy ||
+      'Send your pre-filled message in one tap using Gmail or your default mail app—zero broken forms or third-party redirects.';
 
-    let nextInput = formEl.querySelector('input[name="_next"]');
-    if (!nextInput) {
-      nextInput = document.createElement('input');
-      nextInput.type = 'hidden';
-      nextInput.name = '_next';
-      formEl.appendChild(nextInput);
+    hostEl.innerHTML = `
+      <div class="form-compose-box" role="region" aria-label="Direct Email Options">
+        <p class="form-compose-title">${esc(title)}</p>
+        <p class="form-compose-copy">${esc(copy)}</p>
+        <div class="form-compose-actions">
+          <a href="${esc(links.gmailUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-amber btn-sm btn-shimmer">
+            Send via Gmail ↗
+          </a>
+          <a href="${esc(links.mailtoUrl)}" class="btn btn-frost btn-sm">
+            Open Mail App
+          </a>
+          <button type="button" class="btn btn-glass btn-sm js-copy-compose">
+            Copy Message
+          </button>
+        </div>
+      </div>
+    `;
+
+    const copyBtn = hostEl.querySelector('.js-copy-compose');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const fullText = `To: ${links.to}\nSubject: ${links.subject}\n\n${links.bodyText}`;
+        try {
+          await navigator.clipboard.writeText(fullText);
+          copyBtn.textContent = 'Copied!';
+          showToast(`Copied message for ${links.to} to clipboard.`);
+        } catch {
+          showToast(`Copy blocked by browser—use Send via Gmail or Open Mail App.`);
+        }
+      });
     }
-    nextInput.value = window.location.href;
-    formEl.target = '_blank';
-    HTMLFormElement.prototype.submit.call(formEl);
+  }
+
+  async function sendToOwnerEmail(payload) {
+    const cfg = D().config;
+
+    // Option A: Web3Forms direct CORS JSON submission (recommended when key is configured)
+    if (cfg.web3formsAccessKey) {
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: cfg.web3formsAccessKey,
+            subject: payload._subject || 'New @FalseNow Website Submission',
+            from_name: '@FalseNow Website',
+            ...payload
+          })
+        });
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && json.success) {
+          return { status: 'sent', data: json };
+        }
+      } catch (err) {
+        return { status: 'compose_fallback', error: err };
+      }
+      return { status: 'compose_fallback' };
+    }
+
+    // Option B: Formspree JSON endpoint when configured
+    if (cfg.formspreeEndpoint) {
+      try {
+        const fd = new FormData();
+        Object.entries(payload).forEach(([k, v]) => fd.append(k, String(v ?? '')));
+        fd.append('source_page', window.location.hash || '#home');
+        const res = await fetch(cfg.formspreeEndpoint, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: fd
+        });
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          return { status: 'sent', data };
+        }
+      } catch (err) {
+        return { status: 'compose_fallback', error: err };
+      }
+      return { status: 'compose_fallback' };
+    }
+
+    // Graceful instant compose without any failing network calls
+    return { status: 'compose_ready' };
   }
 
   // --------------------------------------------------------------------------
@@ -155,6 +193,7 @@
   function initScrollEffects() {
     const header = document.getElementById('site-header');
     const bar = document.getElementById('scroll-progress');
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let ticking = false;
 
     function update() {
@@ -165,6 +204,12 @@
         const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         const pct = Math.min(1, Math.max(0, y / max));
         bar.style.transform = `scaleX(${pct})`;
+      }
+      if (!reducedMotion && y < 900) {
+        const backdrop = document.querySelector('.hero-backdrop img');
+        if (backdrop) {
+          backdrop.style.transform = `scale(1.04) translate3d(0, ${(y * 0.08).toFixed(1)}px, 0)`;
+        }
       }
     }
 
@@ -245,14 +290,14 @@
         <div class="container">
           <div class="glass-panel capture-shell" data-reveal>
             <div>
-              <span class="meta-label amber">Transmissions Dispatch · Free PDF</span>
+              <div class="section-kicker"><span class="kicker-rule" aria-hidden="true"></span><span>Transmissions Dispatch · Free PDF</span></div>
               <h2 class="section-title">Get the Classified Lore &amp; Physics Dossier</h2>
               <p class="section-desc">
                 Enter your email to get premiere alerts every 6 days when Octavian and Vera release a new episode—and unlock the Season 1 PDF Dossier immediately.
               </p>
             </div>
             <div>
-              <form action="${esc(D().config.formSubmitHtmlAction)}" method="POST" class="capture-form js-newsletter-form">
+              <form class="capture-form js-newsletter-form">
                 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
                 <input type="email" name="email" required placeholder="you@domain.com" class="input-dark" aria-label="Email address" />
                 <button type="submit" class="btn btn-amber btn-lg btn-shimmer">Send &amp; Unlock PDF</button>
@@ -262,6 +307,7 @@
                   Download Classified Dossier (.pdf) ↓
                 </a>
               </div>
+              <div class="form-compose-host"></div>
               <p style="font-size:0.8rem;color:var(--ink-muted);margin:0.75rem 0 0;">
                 Delivered directly via @FalseNow. Zero spam.
               </p>
@@ -280,35 +326,40 @@
         e.preventDefault();
         const emailInput = form.querySelector('input[type="email"]');
         const submitBtn = form.querySelector('button[type="submit"]');
+        const composeHost = form.parentElement.querySelector('.form-compose-host');
         const email = emailInput ? emailInput.value.trim() : '';
         if (!email) return;
 
         const originalLabel = submitBtn.textContent;
         const subject = `New @FalseNow Dossier Subscriber: ${email}`;
+        const payload = {
+          _subject: subject,
+          form_type: 'Dossier & Premiere Dispatch Signup',
+          subscriber_email: email,
+          email
+        };
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Sending...';
+        submitBtn.textContent = 'Preparing...';
 
         try {
-          const result = await sendToOwnerEmail(form, {
-            _subject: subject,
-            form_type: 'Dossier & Premiere Dispatch Signup',
-            subscriber_email: email,
-            email
-          });
-          form.reset();
+          const result = await sendToOwnerEmail(payload);
           const unlockBox = form.parentElement.querySelector('.js-dossier-unlocked');
           if (unlockBox) unlockBox.style.display = 'block';
-          if (result.status === 'activation_needed') {
-            showToast(`Check ${contactEmail} and click "Activate Form" in FormSubmit's email once!`);
-          } else {
+
+          if (result.status === 'sent') {
+            form.reset();
+            if (composeHost) composeHost.innerHTML = '';
             showToast('Subscribed! Your free PDF Dossier download is unlocked below.');
+          } else {
+            renderComposeDrawer(
+              composeHost,
+              subject,
+              payload,
+              'Your free PDF is unlocked below — send alert to join dispatch',
+              `Tap "Send via Gmail" or "Open Mail App" to send your alert request to ${contactEmail}.`
+            );
+            showToast('PDF Dossier unlocked! Tap Gmail or Mail App below to send your alert.');
           }
-        } catch (err) {
-          // If AJAX fetch was blocked (CORS/adblocker/extension), use native browser form POST
-          submitNativeFormFallback(form, subject);
-          const unlockBox = form.parentElement.querySelector('.js-dossier-unlocked');
-          if (unlockBox) unlockBox.style.display = 'block';
-          showToast('Submitting via secure form tab & unlocking your PDF...');
         } finally {
           submitBtn.disabled = false;
           submitBtn.textContent = originalLabel;
@@ -320,34 +371,66 @@
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const submitBtn = form.querySelector('button[type="submit"]');
+        const composeHost = form.parentElement.querySelector('.form-compose-host');
         const fd = new FormData(form);
-        const subject = `New @FalseNow Inquiry from ${fd.get('company') || fd.get('name') || fd.get('email')}`;
+        const mode = String(fd.get('mode') || (fd.get('package') ? 'sponsor' : 'contact'));
+        const senderLabel = fd.get('company') || fd.get('name') || fd.get('email') || 'Visitor';
+
+        const subject =
+          mode === 'ask'
+            ? `[Ask @FalseNow] ${fd.get('topic') || 'Question'} from ${senderLabel}`
+            : mode === 'sponsor'
+            ? `[Sponsorship Inquiry] ${senderLabel} — ${fd.get('package') || 'Partner'}`
+            : `[Studio Contact] Message from ${senderLabel}`;
+
         const payload = {
           _subject: subject,
-          form_type: fd.get('package') ? 'Sponsor / Partnership Inquiry' : 'Studio Contact Message'
+          form_type:
+            mode === 'ask'
+              ? 'Ask Anything (Partners Open Inbox)'
+              : mode === 'sponsor'
+              ? 'Sponsor / Partnership Inquiry'
+              : 'Studio Contact Message'
         };
         fd.forEach((v, k) => {
-          if (k !== '_honey') payload[k] = String(v);
+          if (k !== '_honey' && k !== 'mode') payload[k] = String(v);
         });
 
         const originalLabel = submitBtn.textContent;
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Sending...';
+        submitBtn.textContent = 'Preparing...';
 
         try {
-          const result = await sendToOwnerEmail(form, payload);
-          form.reset();
-          if (result.status === 'activation_needed') {
-            showToast(`Check ${contactEmail} and click "Activate Form" in FormSubmit's email once!`);
-          } else {
+          const result = await sendToOwnerEmail(payload);
+          if (result.status === 'sent') {
+            form.reset();
+            if (composeHost) composeHost.innerHTML = '';
             showToast(`Sent directly to ${contactEmail}. Expect a reply within 48 hours.`);
+          } else {
+            renderComposeDrawer(
+              composeHost,
+              subject,
+              payload,
+              `Your message for ${contactEmail} is ready`,
+              'Tap "Send via Gmail" or "Open Mail App" below to send immediately with everything pre-filled.'
+            );
+            showToast('Message prepared! Tap Gmail or Mail App below to send.');
           }
-        } catch (err) {
-          submitNativeFormFallback(form, subject);
-          showToast(`Opening secure form submission to ${contactEmail}...`);
         } finally {
           submitBtn.disabled = false;
           submitBtn.textContent = originalLabel;
+        }
+      });
+    });
+
+    root.querySelectorAll('.js-copy-email').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(contactEmail);
+          btn.textContent = 'Email Copied';
+          showToast(`Copied ${contactEmail} to clipboard.`);
+        } catch {
+          showToast(contactEmail);
         }
       });
     });
@@ -480,7 +563,7 @@
           <div class="container">
             <div class="section-head" data-reveal>
               <div>
-                <span class="meta-label">Filmography</span>
+                <div class="section-kicker"><span class="kicker-rule" aria-hidden="true"></span><span>01 // Filmography</span></div>
                 <h2 class="section-title">Latest episodes &amp; dossiers</h2>
                 <p class="section-desc">Each episode pairs a YouTube cinema dialogue with a companion scientific research essay.</p>
               </div>
@@ -497,7 +580,7 @@
           <div class="container">
             <div class="section-head" data-reveal>
               <div>
-                <span class="meta-label">Universe Codex</span>
+                <div class="section-kicker"><span class="kicker-rule" aria-hidden="true"></span><span>02 // Universe Codex</span></div>
                 <h2 class="section-title">Two voices across spacetime</h2>
                 <p class="section-desc">Explore character profiles for Octavian and Vera alongside peer-reviewed physics concepts.</p>
               </div>
@@ -530,36 +613,54 @@
 
         ${renderCaptureSection()}
 
-        <!-- STUDIO RESOURCES STRIP -->
+        <!-- ASYMMETRIC STUDIO HUB BENTO -->
         <section class="section-block" style="border-bottom:0;">
           <div class="container">
-            <div class="grid-3">
-              <article class="glass-panel" data-reveal style="padding:1.85rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem;--stagger:0;">
+            <div class="section-head" data-reveal>
+              <div>
+                <div class="section-kicker"><span class="kicker-rule" aria-hidden="true"></span><span>03 // Studio Hub</span></div>
+                <h2 class="section-title">Downloads, tools &amp; direct inbox</h2>
+              </div>
+            </div>
+
+            <div class="bento-hub">
+              <article class="glass-panel bento-feature" data-reveal style="--stagger:0;">
                 <div>
-                  <span class="meta-label amber">The Vault · Free</span>
-                  <h3 style="font-size:1.25rem;font-weight:600;margin:0.45rem 0 0.6rem;">Free 4K OLED Wallpapers &amp; PDF</h3>
-                  <p style="color:var(--ink-silver);font-size:0.92rem;line-height:1.65;margin:0;">Download crisp 4K desktop and mobile OLED wallpapers plus the Season 1 Lore Dossier free.</p>
+                  <div class="bento-feature-media" style="margin-bottom:1.25rem;">
+                    <img src="assets/vault-edition.jpg" alt="FalseNow 4K OLED Wallpaper Pack and Classified Lore PDF Dossier" loading="lazy" />
+                  </div>
+                  <span class="meta-label amber">The Vault · 100% Free</span>
+                  <h3 style="font-size:1.45rem;font-weight:700;margin:0.45rem 0 0.65rem;">4K OLED Wallpapers &amp; Lore PDF</h3>
+                  <p style="color:var(--ink-silver);font-size:0.94rem;line-height:1.68;margin:0;">
+                    Download crisp 3840x2160 desktop &amp; mobile OLED wallpapers plus the full Season 1 Lore &amp; Physics Dossier free—zero paywalls.
+                  </p>
                 </div>
-                <a href="#vault" class="text-link">Download Free in Vault →</a>
+                <a href="#vault" class="btn btn-amber btn-shimmer" style="align-self:flex-start;">Download Free in Vault ↓</a>
               </article>
 
-              <article class="glass-panel" data-reveal style="padding:1.85rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem;--stagger:1;">
-                <div>
-                  <span class="meta-label frost">Studio Stack</span>
-                  <h3 style="font-size:1.25rem;font-weight:600;margin:0.45rem 0 0.6rem;">Reading list &amp; production tools</h3>
-                  <p style="color:var(--ink-silver);font-size:0.92rem;line-height:1.65;margin:0;">The physics books, microphones, and post-production software behind @FalseNow.</p>
-                </div>
-                <a href="#stack" class="text-link">Explore Studio Stack →</a>
-              </article>
+              <div class="bento-stack-col">
+                <article class="glass-panel bento-mini-card" data-reveal style="--stagger:1;">
+                  <div>
+                    <span class="meta-label frost">Partners &amp; Open Inbox</span>
+                    <h3 style="font-size:1.25rem;font-weight:600;margin:0.45rem 0 0.55rem;">Sponsor or Ask Anything</h3>
+                    <p style="color:var(--ink-silver);font-size:0.92rem;line-height:1.65;margin:0;">
+                      Pitch a brand integration to 421K+ STEM viewers or ask Octavian &amp; Vera creator anything directly by email.
+                    </p>
+                  </div>
+                  <a href="#partners" class="text-link">Open Partners &amp; Ask Anything →</a>
+                </article>
 
-              <article class="glass-panel" data-reveal style="padding:1.85rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem;--stagger:2;">
-                <div>
-                  <span class="meta-label amber">Partnerships</span>
-                  <h3 style="font-size:1.25rem;font-weight:600;margin:0.45rem 0 0.6rem;">Sponsor @FalseNow</h3>
-                  <p style="color:var(--ink-silver);font-size:0.92rem;line-height:1.65;margin:0;">Reach 421K+ STEM, AI, and sci-fi viewers through bespoke YouTube integrations.</p>
-                </div>
-                <a href="#partners" class="text-link">View Media Kit →</a>
-              </article>
+                <article class="glass-panel bento-mini-card" data-reveal style="--stagger:2;">
+                  <div>
+                    <span class="meta-label frost">Studio Stack</span>
+                    <h3 style="font-size:1.25rem;font-weight:600;margin:0.45rem 0 0.55rem;">Reading list &amp; production tools</h3>
+                    <p style="color:var(--ink-silver);font-size:0.92rem;line-height:1.65;margin:0;">
+                      Explore the theoretical physics literature, microphones, and post-production pipeline powering @FalseNow.
+                    </p>
+                  </div>
+                  <a href="#stack" class="text-link">Explore Studio Stack →</a>
+                </article>
+              </div>
             </div>
           </div>
         </section>
@@ -1064,15 +1165,17 @@
   }
 
   // --------------------------------------------------------------------------
-  // VIEW 7: PARTNERS / SPONSOR MEDIA KIT (Zero Ads)
+  // VIEW 7: PARTNERS, SPONSORSHIPS & ASK ANYTHING (Zero Ads)
   // --------------------------------------------------------------------------
   function renderPartners() {
     const data = D();
     const p = data.partners;
+    const ask = p.askAnything;
+    const isAsk = partnerFormMode === 'ask';
 
     window.FALSENOW_SEO.update({
-      title: `Partners & Sponsor Media Kit — ${data.config.handle}`,
-      description: 'Partner with @FalseNow to reach 421K+ high-retention STEM, AI, and hard sci-fi viewers.'
+      title: `Partners & Ask Anything — ${data.config.handle}`,
+      description: 'Partner with @FalseNow or ask anything directly via email to sahilsahilimtiyaz@gmail.com.'
     });
 
     stage().innerHTML = `
@@ -1081,11 +1184,14 @@
           <div class="container">
             <div class="section-head">
               <div>
-                <span class="meta-label amber">Media Kit</span>
+                <div class="section-kicker"><span class="kicker-rule" aria-hidden="true"></span><span>Media Kit &amp; Open Inbox</span></div>
                 <h1 class="section-title">Partner with @FalseNow</h1>
-                <p class="section-desc">Sponsor high-retention theoretical physics &amp; AI cinema dialogues built for curious minds.</p>
+                <p class="section-desc">Sponsor high-retention theoretical physics &amp; AI cinema dialogues—or use Ask Anything to write directly by email.</p>
               </div>
-              <a href="#sponsor-inquiry" class="btn btn-amber btn-lg btn-shimmer">Request Rate Card</a>
+              <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+                <button type="button" data-jump-form="sponsor" class="btn btn-amber btn-lg btn-shimmer">Sponsor @FalseNow</button>
+                <button type="button" data-jump-form="ask" class="btn btn-frost btn-lg">Ask Anything</button>
+              </div>
             </div>
 
             <div class="grid-4" style="margin-bottom:2.25rem;">
@@ -1099,6 +1205,15 @@
               `
                 )
                 .join('')}
+            </div>
+
+            <div class="glass-panel ask-banner-card" data-reveal>
+              <div style="max-width:60ch;">
+                <span class="meta-label frost">${esc(ask.kicker)}</span>
+                <h2 style="font-size:1.35rem;font-weight:700;margin:0.35rem 0 0.45rem;">${esc(ask.title)}</h2>
+                <p style="color:var(--ink-silver);font-size:0.94rem;line-height:1.65;margin:0;">${esc(ask.description)}</p>
+              </div>
+              <button type="button" data-jump-form="ask" class="btn btn-frost btn-lg">${esc(ask.ctaLabel)} →</button>
             </div>
 
             <div class="glass-panel" data-reveal style="padding:1.85rem;margin-bottom:2.25rem;">
@@ -1122,9 +1237,15 @@
                       ${pkg.deliverables.map((d) => `<li>${esc(d)}</li>`).join('')}
                     </ul>
                   </div>
-                  <a href="#sponsor-inquiry" class="btn ${pkg.featured ? 'btn-amber btn-shimmer' : 'btn-glass'}" style="width:100%;">
+                  <button
+                    type="button"
+                    data-jump-form="sponsor"
+                    data-package="${esc(pkg.name)}"
+                    class="btn ${pkg.featured ? 'btn-amber btn-shimmer' : 'btn-glass'}"
+                    style="width:100%;"
+                  >
                     Inquire About ${esc(pkg.name)}
-                  </a>
+                  </button>
                 </article>
               `
                 )
@@ -1132,30 +1253,150 @@
             </div>
 
             <div id="sponsor-inquiry" class="glass-panel" data-reveal style="padding:clamp(1.75rem,3.5vw,2.75rem);">
-              <span class="meta-label amber">Direct Booking</span>
-              <h2 style="font-size:1.55rem;font-weight:700;margin:0.4rem 0 0.55rem;">Sponsorship inquiry</h2>
+              <div class="mode-switcher" role="tablist" aria-label="Choose inquiry mode">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="${!isAsk}"
+                  data-partner-mode="sponsor"
+                  class="mode-tab ${!isAsk ? 'active' : ''}"
+                >
+                  Sponsorship Inquiry
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="${isAsk}"
+                  data-partner-mode="ask"
+                  class="mode-tab ${isAsk ? 'active ask-active' : ''}"
+                >
+                  Ask Anything
+                </button>
+              </div>
+
+              <span class="meta-label ${isAsk ? 'frost' : 'amber'}">${isAsk ? 'Direct Note · Open to Everyone' : 'Direct Booking'}</span>
+              <h2 style="font-size:1.55rem;font-weight:700;margin:0.4rem 0 0.55rem;">
+                ${isAsk ? 'Ask @FalseNow anything' : 'Sponsorship inquiry'}
+              </h2>
               <p style="color:var(--ink-silver);font-size:0.94rem;margin:0 0 1.5rem;">
-                Submissions go straight to <a href="mailto:${esc(data.config.contactEmail)}" style="color:var(--frost);text-decoration:underline;">${esc(data.config.contactEmail)}</a>.
+                ${
+                  isAsk
+                    ? `Send a physics question, episode topic suggestion, collaboration idea, or feedback straight to `
+                    : `Brand partnership inquiries go directly to `
+                }<a href="mailto:${esc(data.config.contactEmail)}" style="color:var(--frost);text-decoration:underline;">${esc(data.config.contactEmail)}</a>.
               </p>
-              <form action="${esc(data.config.formSubmitHtmlAction)}" method="POST" class="js-inquiry-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
+
+              <form class="js-inquiry-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;">
                 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
-                <input name="company" type="text" required placeholder="Company or brand name" class="input-dark" aria-label="Company Name" />
-                <input name="email" type="email" required placeholder="Work email" class="input-dark" aria-label="Work Email" />
-                <select name="package" class="input-dark" aria-label="Sponsorship Tier">
-                  <option value="Mid-Roll Integration">Mid-Roll Episode Integration</option>
-                  <option value="Dedicated Episode Partner">Dedicated Episode Partner</option>
-                  <option value="Site & Dispatch Feature">Site &amp; Dispatch Feature</option>
-                </select>
-                <textarea name="message" rows="3" required placeholder="Target launch dates, product link, and campaign objectives..." class="input-dark" style="grid-column:1/-1;" aria-label="Campaign details"></textarea>
-                <div style="grid-column:1/-1;">
-                  <button type="submit" class="btn btn-amber btn-lg btn-shimmer">Send Sponsorship Inquiry</button>
-                </div>
+                <input type="hidden" name="mode" value="${esc(partnerFormMode)}" />
+
+                ${
+                  isAsk
+                    ? `
+                  <input name="name" type="text" placeholder="Name or @handle (optional)" class="input-dark" aria-label="Your Name" />
+                  <input name="email" type="email" required placeholder="Your email (for reply)" class="input-dark" aria-label="Your Email" />
+                  <select name="topic" class="input-dark" aria-label="Topic">
+                    ${ask.topics.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}
+                  </select>
+                  <textarea name="message" rows="4" required placeholder="Ask a question, suggest an episode topic, or tell me anything..." class="input-dark" style="grid-column:1/-1;" aria-label="Your message"></textarea>
+                  <div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
+                    <button type="submit" class="btn btn-frost btn-lg">Send Message to @FalseNow</button>
+                  </div>
+                `
+                    : `
+                  <input name="company" type="text" required placeholder="Company or brand name" class="input-dark" aria-label="Company Name" />
+                  <input name="email" type="email" required placeholder="Work email" class="input-dark" aria-label="Work Email" />
+                  <select id="partner-package-select" name="package" class="input-dark" aria-label="Sponsorship Tier">
+                    <option value="Mid-Roll Episode Integration">Mid-Roll Episode Integration</option>
+                    <option value="Dedicated Episode Partner">Dedicated Episode Partner</option>
+                    <option value="Site & Dispatch Feature">Site &amp; Dispatch Feature</option>
+                    <option value="Ask Anything / Custom Message">Ask Anything / Custom Message</option>
+                  </select>
+                  <textarea name="message" rows="3" required placeholder="Target launch dates, product link, and campaign objectives..." class="input-dark" style="grid-column:1/-1;" aria-label="Campaign details"></textarea>
+                  <div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
+                    <button type="submit" class="btn btn-amber btn-lg btn-shimmer">Send Sponsorship Inquiry</button>
+                    <button type="button" data-partner-mode="ask" class="btn btn-glass">Or Ask Anything →</button>
+                  </div>
+                `
+                }
               </form>
+
+              <div class="form-compose-host"></div>
+
+              <div class="direct-inbox-bar">
+                <span>Direct studio inbox: <strong style="color:var(--ink-white);">${esc(data.config.contactEmail)}</strong></span>
+                <div style="display:flex;flex-wrap:wrap;gap:0.55rem;">
+                  <button type="button" class="btn btn-glass btn-sm js-copy-email">Copy Email</button>
+                  <a
+                    href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(data.config.contactEmail)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-glass btn-sm"
+                  >
+                    Open Gmail ↗
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </section>
       </div>
     `;
+
+    const scrollToForm = (focusFieldSelector) => {
+      const box = document.getElementById('sponsor-inquiry');
+      if (box) {
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      setTimeout(() => {
+        const target = focusFieldSelector ? document.querySelector(focusFieldSelector) : null;
+        if (target) target.focus({ preventScroll: true });
+      }, 280);
+    };
+
+    stage()
+      .querySelectorAll('[data-partner-mode]')
+      .forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextMode = btn.dataset.partnerMode;
+          if (nextMode && nextMode !== partnerFormMode) {
+            partnerFormMode = nextMode;
+            renderPartners();
+            bindForms(stage());
+            bindSpotlights(stage());
+            initReveals(stage());
+            scrollToForm(nextMode === 'ask' ? '#sponsor-inquiry textarea' : '#sponsor-inquiry input[name="company"]');
+          }
+        });
+      });
+
+    stage()
+      .querySelectorAll('[data-jump-form]')
+      .forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetMode = btn.dataset.jumpForm || 'sponsor';
+          const pkgName = btn.dataset.package || '';
+          const changed = targetMode !== partnerFormMode;
+          partnerFormMode = targetMode;
+
+          if (changed) {
+            renderPartners();
+            bindForms(stage());
+            bindSpotlights(stage());
+            initReveals(stage());
+          }
+
+          if (pkgName) {
+            const sel = document.getElementById('partner-package-select');
+            if (sel) {
+              const opt = Array.from(sel.options).find((o) => o.value === pkgName || o.textContent.trim() === pkgName);
+              if (opt) sel.value = opt.value;
+            }
+          }
+
+          scrollToForm(targetMode === 'ask' ? '#sponsor-inquiry textarea' : '#sponsor-inquiry input[name="company"]');
+        });
+      });
   }
 
   // --------------------------------------------------------------------------
@@ -1192,13 +1433,29 @@
               ${
                 isContact
                   ? `
-                <form action="${esc(data.config.formSubmitHtmlAction)}" method="POST" class="js-inquiry-form" style="display:flex;flex-direction:column;gap:0.9rem;margin-top:1.75rem;">
+                <form class="js-inquiry-form" style="display:flex;flex-direction:column;gap:0.9rem;margin-top:1.75rem;">
                   <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+                  <input type="hidden" name="mode" value="contact" />
                   <input name="name" type="text" required placeholder="Your name" class="input-dark" aria-label="Your Name" />
                   <input name="email" type="email" required placeholder="Your email" class="input-dark" aria-label="Your Email" />
                   <textarea name="message" rows="4" required placeholder="Your message for @FalseNow..." class="input-dark" aria-label="Your Message"></textarea>
                   <button type="submit" class="btn btn-amber btn-lg btn-shimmer" style="align-self:flex-start;">Send Message</button>
                 </form>
+                <div class="form-compose-host"></div>
+                <div class="direct-inbox-bar">
+                  <span>Email: <strong style="color:var(--ink-white);">${esc(data.config.contactEmail)}</strong></span>
+                  <div style="display:flex;flex-wrap:wrap;gap:0.55rem;">
+                    <button type="button" class="btn btn-glass btn-sm js-copy-email">Copy Email</button>
+                    <a
+                      href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(data.config.contactEmail)}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn-glass btn-sm"
+                    >
+                      Open Gmail ↗
+                    </a>
+                  </div>
+                </div>
               `
                   : ''
               }
@@ -1218,7 +1475,7 @@
     });
   }
 
-  function router() {
+  function renderCurrentRoute() {
     const raw = (window.location.hash || '#home').replace(/^#/, '');
     const [route, param] = raw.split('/');
 
@@ -1255,6 +1512,17 @@
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
+  let hasRenderedOnce = false;
+  function router() {
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (hasRenderedOnce && !reduced && typeof document.startViewTransition === 'function') {
+      document.startViewTransition(() => renderCurrentRoute());
+    } else {
+      renderCurrentRoute();
+    }
+    hasRenderedOnce = true;
+  }
+
   function initGlobalShell() {
     const data = D();
     document.getElementById('footer-disclosure').textContent = data.policies.aiAndAffiliateDisclosure;
@@ -1263,13 +1531,19 @@
     const modal = document.getElementById('notify-modal');
     const closeBtn = document.getElementById('close-notify-btn');
     const notifyForm = document.getElementById('notify-form');
+    const modalComposeHost = document.getElementById('notify-compose-fallback');
 
-    closeBtn.addEventListener('click', () => modal.classList.remove('open'));
+    const closeModal = () => {
+      modal.classList.remove('open');
+      if (modalComposeHost) modalComposeHost.innerHTML = '';
+    };
+
+    closeBtn.addEventListener('click', closeModal);
     modal.addEventListener('click', (e) => {
-      if (e.target === modal) modal.classList.remove('open');
+      if (e.target === modal) closeModal();
     });
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') modal.classList.remove('open');
+      if (e.key === 'Escape') closeModal();
     });
 
     notifyForm.addEventListener('submit', async (e) => {
@@ -1280,26 +1554,30 @@
 
       const orig = btn.textContent;
       const subject = `New @FalseNow Premiere Alert Subscriber: ${email}`;
+      const payload = {
+        _subject: subject,
+        form_type: 'Premiere Drop Alert',
+        subscriber_email: email,
+        email
+      };
       btn.disabled = true;
-      btn.textContent = 'Sending...';
+      btn.textContent = 'Preparing...';
       try {
-        const result = await sendToOwnerEmail(notifyForm, {
-          _subject: subject,
-          form_type: 'Premiere Drop Alert',
-          subscriber_email: email,
-          email
-        });
-        modal.classList.remove('open');
-        notifyForm.reset();
-        if (result.status === 'activation_needed') {
-          showToast(`Check ${data.config.contactEmail} and click "Activate Form" in FormSubmit's email once!`);
-        } else {
+        const result = await sendToOwnerEmail(payload);
+        if (result.status === 'sent') {
+          closeModal();
+          notifyForm.reset();
           showToast(`Premiere alert registered for ${email}.`);
+        } else {
+          renderComposeDrawer(
+            modalComposeHost,
+            subject,
+            payload,
+            `Ready to register ${email}`,
+            `Tap "Send via Gmail" or "Open Mail App" to send your alert request to ${data.config.contactEmail}.`
+          );
+          showToast('Tap Gmail or Mail App below to send your alert.');
         }
-      } catch (err) {
-        submitNativeFormFallback(notifyForm, subject);
-        modal.classList.remove('open');
-        showToast(`Opening secure form submission to ${data.config.contactEmail}...`);
       } finally {
         btn.disabled = false;
         btn.textContent = orig;
