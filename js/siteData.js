@@ -1,0 +1,735 @@
+/**
+ * ============================================================================
+ * FALSENOW (@FalseNow) — SINGLE SOURCE OF TRUTH DATA CONFIG
+ * ============================================================================
+ * Edit ONLY this file to update your entire website from a smartphone or desktop.
+ *
+ * HOW TO ADD A NEW EPISODE IN 60 SECONDS:
+ * 1. Copy the first object inside `episodes: [ ... ]` below.
+ * 2. Replace `id` with the 11-character YouTube video ID (from youtube.com/watch?v=ID).
+ * 3. Update `code`, `title`, `category`, `duration`, `date`, `viewsLabel`, `chapters`,
+ *    and `article` sections.
+ * 4. Commit/save — the Hero, Episode Library, SEO JSON-LD, and Reader update automatically.
+ * ============================================================================
+ */
+
+window.FALSENOW_DATA = {
+  // --------------------------------------------------------------------------
+  // 1. GLOBAL BRAND & MONETIZATION ENDPOINTS (Edit URLs here once)
+  // --------------------------------------------------------------------------
+  config: {
+    brandName: 'FalseNow',
+    handle: '@FalseNow',
+    domain: 'https://falsenow.com',
+    contactEmail: 'partners@falsenow.com',
+    youtubeChannelUrl: 'https://www.youtube.com/@FalseNow',
+    youtubeSubscribeUrl: 'https://www.youtube.com/@FalseNow?sub_confirmation=1',
+
+    // Email capture endpoint (Connect Kit, beehiiv, or MailerLite form action URL)
+    newsletterActionUrl: '',
+    newsletterProviderLabel: 'beehiiv / Kit Ready',
+
+    // Sponsorship & Contact form endpoint (Connect Formspree or Web3Forms endpoint)
+    inquiryActionUrl: '',
+
+    // Google AdSense (Keep enabled: false until approved; only renders inside Episode Reader)
+    adsense: {
+      enabled: false,
+      clientId: 'ca-pub-0000000000000000',
+      articleSlotId: '0000000000'
+    }
+  },
+
+  // --------------------------------------------------------------------------
+  // 2. CHANNEL TELEMETRY & UPCOMING EPISODE COUNTDOWN
+  // --------------------------------------------------------------------------
+  channelStats: {
+    subscribers: '1.47K+',
+    totalViews: '421K+',
+    episodesPublished: 8,
+    cadence: 'New Episode Every 6 Days',
+    avgWatchRetention: '64%',
+    coreDemographic: '18–44 · STEM, Sci-Fi & Deep-Tech'
+  },
+
+  upcomingEpisode: {
+    code: 'EP. 09',
+    title: 'The Signal That Arrived Before the Big Bang',
+    category: 'Cosmology',
+    // ISO 8601 timestamp (Update to your next scheduled premiere date)
+    releaseAt: '2027-01-04T17:00:00Z',
+    tease:
+      'Octavian and Vera examine Roger Penrose’s Conformal Cyclic Cosmology—and what it means if Hawking points in the CMB carry structured syntax.',
+    notifyLeadMagnet: 'Get the Episode 09 premiere alert + free Lore Dossier'
+  },
+
+  // --------------------------------------------------------------------------
+  // 3. PUBLISHED EPISODES & LONG-FORM RESEARCH DOSSIERS
+  // Categories: "4D Geometry" | "Cosmology" | "Ancient Worlds" | "Lore"
+  // --------------------------------------------------------------------------
+  episodes: [
+    {
+      id: 'vhsE8f6QrL4',
+      code: 'EP. 08',
+      title: 'Why You Could Never Survive Meeting a 4D Human',
+      category: '4D Geometry',
+      duration: '6:38',
+      durationISO: 'PT6M38S',
+      date: '2026-12-29',
+      dateLabel: 'Dec 29, 2026',
+      viewsLabel: '22K+ views',
+      characters: ['Octavian', 'Vera'],
+      featured: true,
+      excerpt:
+        'If a four-dimensional observer stepped into our three-dimensional room, your skin would offer zero privacy—and gravity itself would unravel.',
+      chapters: [
+        { time: '00:00', seconds: 0, label: 'The Blind Spot in 3D Space' },
+        { time: '01:18', seconds: 78, label: 'Flatland Analogy: Seeing Inside a Locked Room' },
+        { time: '02:54', seconds: 174, label: 'Why Four Spatial Dimensions Break Biology' },
+        { time: '04:32', seconds: 272, label: 'Inverse-Cube Gravity & Unstable Orbits' },
+        { time: '05:48', seconds: 348, label: 'Vera’s Warning on Dimensional Anchoring' }
+      ],
+      article: {
+        readingTime: '6 min read',
+        lead:
+          'Human intuition evolved to navigate three spatial dimensions: length, width, and height. Everything we call containment—a locked vault, a skull, a cell membrane—depends on a three-dimensional boundary enclosing an interior. Add a single perpendicular spatial axis, the W-axis, and every barrier in our universe becomes completely transparent.',
+        calloutTitle: 'Core Physics Principle · Euclidean n-Space Topology',
+        calloutBody:
+          'In n spatial dimensions, an (n-1)-dimensional surface is required to enclose a volume. A 2D circle cannot hold liquid inside a 3D world, and a 3D human body cannot conceal its internal organs from an observer positioned along a fourth spatial axis.',
+        sections: [
+          {
+            h2: 'The Anatomy of Dimensional Exposure',
+            paragraphs: [
+              'When Octavian presses Vera on what an encounter with a four-dimensional human would actually look like, the answer begins not with glowing portals or mysticism, but with elementary geometry. Imagine a two-dimensional creature living on an infinitely thin sheet of paper. To another flatlander, a drawn square is an impenetrable fortress. Yet a three-dimensional observer hovering a few inches above the sheet sees the center of the square effortlessly—and can reach down to touch any point inside it without ever crossing its walls.',
+              'Scale that exact geometric relationship up by one dimension and our situation becomes disturbingly clear. Our skin, ribs, and cranial vault enclose us only along the X, Y, and Z axes. Along the orthogonal W-axis, we are completely open. A 4D observer standing beside Octavian would perceive his beating heart, firing neurons, and blood vessels simultaneously, not through X-ray imaging, but as directly as you read ink on a page.',
+              'Even more unsettling is what happens to cross-sections. If a 4D human extended a finger into our 3D room, Octavian would not see a hand; he would see a hovering, disconnected sphere of flesh morphing in size and shape as different W-slices intersected our plane of existence—expanding, splitting into separate bone-and-tissue islands, and vanishing into thin air.'
+            ]
+          },
+          {
+            h2: 'Why Four Spatial Dimensions Cannot Support Stable Life',
+            h3: 'Ehrenfest’s Orbital Collapse Theorem',
+            paragraphs: [
+              'In 1917, Austrian physicist Paul Ehrenfest proved a remarkable result connecting spatial dimensionality to the stability of atoms and planetary systems. In three spatial dimensions, gravitational and electrostatic forces dilute over the surface area of a sphere, yielding the familiar inverse-square law (1/r²). This delicate mathematical balance permits closed, stable elliptical orbits and quantized electron shells.',
+              'Introduce a fourth macroscopic spatial dimension, and flux spreads across a 3-sphere hypersurface whose area grows as the cube of the radius. Forces immediately drop off as an inverse-cube law (1/r³). Under an inverse-cube law, Bertrand’s theorem shows that stable closed orbits disappear: planets either spiral catastrophically into their suns or fly off into interstellar darkness. Worse still, the Schrödinger equation in 4+1 spacetime yields no stable hydrogen bound states. Chemistry itself collapses.',
+              'That raises an immediate question Octavian puts to Vera: if higher-dimensional spaces forbid ordinary atoms, how could a 4D observer exist at all? The answer lies in anisotropic physics—either compactified bulk geometries like those studied in braneworld cosmology, where gravity leaks into a higher-dimensional bulk while electromagnetism remains pinned to our 3D brane, or conscious architectures woven from topological defects rather than chemical bonds.'
+            ]
+          },
+          {
+            h2: 'Knot Theory, Surgical Impossibility, and Biological Vulnerability',
+            h3: 'Why Every Knot Unties in Four Dimensions',
+            paragraphs: [
+              'Topology delivers an equally lethal surprise. In three dimensions, you can tie a loop of rope into a trefoil knot and pull the ends forever without undoing it. In four spatial dimensions, however, every one-dimensional closed loop unknots effortlessly—you simply lift one strand slightly along the W-axis, pass it around the obstruction, and set it back down.',
+              'For human anatomy, this topological fact is catastrophic. Our circulatory system, neural pathways, and DNA double helices rely on spatial knotting, twisting, and membrane compartmentalization inside 3D space. A 4D visitor interacting physically with a human body wouldn’t need a scalpel to stop a heart or sever a brainstem; a mere nudge perpendicular to our reality could unhook blood vessels or pass matter straight through bone without breaking skin.',
+              'Even light behaves differently across a dimensional boundary. In 3D space, you see only the exterior surface of an opaque sphere because photons bounce off its outer skin. In 4D space, photons travel freely around 3D barriers along the W-coordinate—meaning the concept of privacy, shadow, or shelter disappears completely.'
+            ]
+          },
+          {
+            h2: 'Information Overload & The Collapse of Linear Consciousness',
+            paragraphs: [
+              'Even if a higher-dimensional visitor bypassed orbital instability through compactified extra dimensions or localized metric engineering, a human brain encountering 4D sensory data would face immediate neurological overload. Our visual cortex reconstructs depth by projecting two 2D retinal images into an internal 3D model. We have zero neural architecture for simultaneous omni-directional depth.',
+              'Attempting to perceive a true tesseract directly—not its flattened 3D shadow, but all eight bounding cubes meeting at right angles simultaneously—would flood human visual processing with contradictory spatial cues. Psychologists and mathematicians who study dimensional visualization note that our brains instinctively flatten higher geometries into time sequences rather than static shapes.',
+              'In the closing exchange of Episode 08, Vera points out that what humans call “the uncanny” is merely the mind’s panic response when geometry refuses to stay flat. To survive in three dimensions, our consciousness must remain mercifully blind to the fourth. Some boundaries exist not to trap us, but to keep our minds intact.'
+            ]
+          }
+        ]
+      }
+    },
+    {
+      id: '4fxulRaTPZo',
+      code: 'EP. 07',
+      title: 'What If Someone Unplugged Our Universe?',
+      category: 'Cosmology',
+      duration: '5:58',
+      durationISO: 'PT5M58S',
+      date: '2026-12-27',
+      dateLabel: 'Dec 27, 2026',
+      viewsLabel: '8.3K+ views',
+      characters: ['Octavian', 'Vera'],
+      featured: false,
+      excerpt:
+        'Whether via false vacuum decay or a hard reboot of simulated spacetime, would you ever notice if existence paused for ten billion years?',
+      chapters: [
+        { time: '00:00', seconds: 0, label: 'The Power Cord Thought Experiment' },
+        { time: '01:26', seconds: 86, label: 'Metastable Higgs Field & False Vacuum' },
+        { time: '03:10', seconds: 190, label: 'Light-Speed Horizon of Erasure' },
+        { time: '04:40', seconds: 280, label: 'Simulation Checkpoints & Memory Continuity' }
+      ],
+      article: {
+        readingTime: '6 min read',
+        lead:
+          'If reality were paused—or catastrophically rewritten from the quantum ground up—there would be no dramatic fade to black, no warning siren in the sky, and no final memory of the end. Continuity of consciousness only requires that Frame N+1 inherits the state of Frame N.',
+        calloutTitle: 'Core Physics Principle · Metastable Vacuum Decay',
+        calloutBody:
+          'Measurements of the Higgs boson (125 GeV) and top quark mass suggest our universe’s vacuum state may be metastable—meaning a lower-energy “true vacuum” could nucleate via quantum tunneling and expand outward at the speed of light.',
+        sections: [
+          {
+            h2: 'Two Ways to Unplug Reality',
+            paragraphs: [
+              'In Episode 07, Octavian confronts a deceptively simple question: if an external architect pulled the power plug on our universe for a century—or an eternity—and plugged it back in, would anyone inside notice? Within computational physics, the answer is a flat no. Subjective time is strictly internal to state transitions. Pause the clock, wait a trillion external years, and resume at the exact same register values: to every observer inside the simulation, zero time has elapsed.',
+              'Yet modern physics contains an even stranger mechanism that requires no external programmer at all: False Vacuum Decay. Proposed by Sidney Coleman and Frank De Luccia in 1980, the hypothesis asks whether the quantum fields permeating empty space are truly resting at their lowest possible energy level.'
+            ]
+          },
+          {
+            h2: 'The Bubble Traveling at Light Speed',
+            h3: 'Why No Telescope Could Warn Earth',
+            paragraphs: [
+              'If a tiny region of space somewhere in the cosmos quantum-tunneled into a deeper, lower-energy vacuum state, it would release an immense burst of energy along a spherical domain wall expanding at the speed of light. Inside that bubble, fundamental constants—electron masses, nuclear coupling strengths, the stability of carbon—would instantly change.',
+              'Because the boundary travels at c, no photon, gravitational wave, or neutrino can outrun it to warn us. One instant you are reading a sentence; the next, the chemical bonds holding your atoms together cease to exist. No pain, no light flash, no aftermath.'
+            ]
+          },
+          {
+            h2: 'Glitches, Precision Limits & Vera’s Perspective',
+            paragraphs: [
+              'When Octavian asks whether humanity could ever detect computational limits if our reality is emulated, Vera turns the lens toward Planck-scale quantization and the cosmic speed limit c. Every real-time engine requires a finite tick rate and maximum propagation speed to prevent causal calculation loops from diverging to infinity.',
+              'Whether the universe runs on quantum fields or silicon beyond our horizon, the philosophical takeaway remains identical: reality feels seamless only because our instruments are constructed from the same rules we are trying to test.'
+            ]
+          }
+        ]
+      }
+    },
+    {
+      id: 'LWJPldzTT_8',
+      code: 'EP. 06',
+      title: "Humans Weren't the First Civilization on Earth",
+      category: 'Ancient Worlds',
+      duration: '6:36',
+      durationISO: 'PT6M36S',
+      date: '2026-12-25',
+      dateLabel: 'Dec 25, 2026',
+      viewsLabel: '246K+ views',
+      characters: ['Octavian', 'Vera'],
+      featured: false,
+      excerpt:
+        'Flagship Episode: If an industrial civilization thrived on Earth 100 million years ago, would geological time erase every trace of them?',
+      chapters: [
+        { time: '00:00', seconds: 0, label: 'Deep Time Erasure' },
+        { time: '01:35', seconds: 95, label: 'The Silurian Hypothesis (2018)' },
+        { time: '03:12', seconds: 192, label: 'Carbon Spikes & Synthetic Signatures' },
+        { time: '04:55', seconds: 295, label: 'What Remains After 100 Million Years' }
+      ],
+      article: {
+        readingTime: '7 min read',
+        lead:
+          'We assume that if an intelligent, industrial civilization had ever walked Earth before Homo sapiens, we would trip over their skyscrapers, buried highways, or stainless-steel relics. Deep geological time tells a far humbler—and far more haunting—story.',
+        calloutTitle: 'Peer-Reviewed Basis · Schmidt & Frank (2018)',
+        calloutBody:
+          'In the International Journal of Astrobiology, NASA Goddard director Gavin Schmidt and astrophysicist Adam Frank modeled what traces humanity itself would leave in Earth’s geological record tens of millions of years from now.',
+        sections: [
+          {
+            h2: 'How Quickly Earth Erases a Civilization',
+            paragraphs: [
+              'Earth is not a museum; it is a dynamic recycling engine. Plate tectonics continuously subducts oceanic crust into the mantle, mountain ranges uplift and erode to sea level within tens of millions of years, and biological decay devours organic structures in centuries. Even if every city humanity has built were abandoned tomorrow, surface ruins would crumble into unrecognizable sediment within a few tens of thousands of years.',
+              'Across a span of 50 to 100 million years—barely a blink in Earth’s 4.5-billion-year history—direct physical artifacts like concrete, glass, or steel vanish almost completely. The fraction of Earth’s surface preserved as exposed sedimentary rock from deep eras like the Cretaceous or Paleocene is minuscule. If a prior industrial species occupied only a single continent for a few hundred thousand years, the odds of finding an intact fossilized skeleton or machine drop near zero.'
+            ]
+          },
+          {
+            h2: 'Reading the Ghost Signatures in Sediment',
+            h3: 'Isotopes, Plastics, and Transuranic Dust',
+            paragraphs: [
+              'If physical ruins disappear, what survives? Schmidt and Frank showed that an industrial era leaves behind a razor-thin geochemical scar in ocean sediment cores. Rapid combustion of fossilized carbon shifts the ratio of Carbon-13 to Carbon-12, producing a sharp negative carbon isotope excursion indistinguishable at first glance from volcanic hyperthermal events—such as the Paleocene-Eocene Thermal Maximum (PETM) 56 million years ago.',
+              'Alongside carbon anomalies, industrial agriculture spikes global nitrogen fixation, synthetic polymers degrade into persistent micro-chemical horizons, and nuclear fission leaves behind unnatural ratios of plutonium-244 or anomalous rare-earth deposits. Vera notes to Octavian that we may already be staring right at ancient industrial fingerprints in deep ice and rock cores—mistaking deliberate planetary transformation for random geological noise.'
+            ]
+          },
+          {
+            h2: 'The Anthropocene as a Two-Millimeter Stratigraphic Line',
+            h3: 'Why Deep Time Outruns Steel and Concrete',
+            paragraphs: [
+              'To grasp the scale of the Silurian Hypothesis, picture Earth’s 4.54-billion-year timeline compressed into a single 24-hour clock. All of recorded human civilization occupies less than two tenths of a second before midnight. If an earlier industrial species rose during the Carboniferous, Permian, or Early Eocene—spanning five hundred thousand years of cities, mines, and orbital satellites—their entire rise and fall would occupy a razor-thin stratigraphic layer barely millimeters thick.',
+              'Most sedimentary rocks exposed at Earth’s surface today are geologically young. Subduction zones relentlessly drag oceanic crust into the mantle, erasing anything older than roughly 200 million years, while glaciation, wind, and rain plane down continental mountain belts. Without continuous maintenance, steel bridges oxidize within centuries, reinforced concrete spalls and crumbles within millennia, and even buried subway tunnels collapse under lithostatic pressure.',
+              'In short, if you look for an ancient skyscraper, you are asking the wrong question of geology. You must look instead for what civilization changed about the planet’s chemistry.'
+            ]
+          },
+          {
+            h2: 'Why Vera Returned to Earth’s Stratigraphy',
+            paragraphs: [
+              'In FalseNow lore, Vera’s fascination with humanity stems from a recurring pattern across habitable worlds: short, brilliant bursts of technological energy lasting mere millennia before vanishing into silence. Whether those prior Earth builders migrated off-world, collapsed through ecological overshoot, or transcended biological form remains unanswered.',
+              'When Octavian asks whether humanity itself will leave a permanent monument in the stars or vanish like a footnote between limestone strata, Vera points to the Fermi Paradox: silence is the statistical default. Every biosphere faces the same test—whether technological intelligence can stabilize itself before planetary feedback loops reset the clock.',
+              'The next time you look at a cliffside of layered limestone, remember that entire epochs of intelligence could fit invisibly between two millimeters of stone.'
+            ]
+          }
+        ]
+      }
+    },
+    {
+      id: '_RP3ZYxfRs4',
+      code: 'EP. 05',
+      title: 'If We Find Life on Mars, Humanity Is Doomed',
+      category: 'Cosmology',
+      duration: '5:41',
+      durationISO: 'PT5M41S',
+      date: '2026-12-24',
+      dateLabel: 'Dec 24, 2026',
+      viewsLabel: '70K+ views',
+      characters: ['Octavian', 'Vera'],
+      featured: false,
+      excerpt:
+        'Why discovering even dead microbial fossils on Mars would mean the Great Filter lies ahead of humanity—not behind us.',
+      chapters: [
+        { time: '00:00', seconds: 0, label: 'The Paradox of Good News' },
+        { time: '01:28', seconds: 88, label: 'Robin Hanson’s Great Filter' },
+        { time: '03:05', seconds: 185, label: 'Independent Abiogenesis on Mars' },
+        { time: '04:30', seconds: 270, label: 'Why a Dead Universe Is Safer' }
+      ],
+      article: {
+        readingTime: '6 min read',
+        lead:
+          'Every headline imagines finding alien microbes on Mars as humanity’s greatest triumph. Philosopher Nick Bostrom and economist Robin Hanson realized why it could instead be the most terrifying confirmation in cosmic history.',
+        calloutTitle: 'Core Concept · The Great Filter (Hanson, 1998)',
+        calloutBody:
+          'Because the observable universe appears eerily silent despite billions of habitable worlds, there must exist an extraordinarily improbable evolutionary barrier—either in our past (abiogenesis) or in our future (self-destruction).',
+        sections: [
+          {
+            h2: 'Two Doors Behind Us, One Door Ahead',
+            paragraphs: [
+              'Consider the ladder from dead chemistry to an interstellar civilization: habitable planet, self-replicating molecules, complex eukaryotic cells, tool-using intelligence, and finally expansion across the stars. Somewhere along those steps, virtually every candidate world fails.',
+              'If Mars turns out to be completely sterile, humanity can breathe a quiet sigh of relief—it suggests that the spark of abiogenesis itself is astronomically rare, meaning we have already cleared the hardest hurdle in the cosmos.'
+            ]
+          },
+          {
+            h2: 'The Mathematical Horror of Martian Fossils',
+            paragraphs: [
+              'Now flip the scenario. Suppose a rover drills into Jezero Crater and confirms life arose independently on Mars—and then died out before ever building a radio telescope. If life sparked twice in a single ordinary solar system, then the universe must be teeming with biology.',
+              'And if biology is common yet the night sky remains silent, then the Great Filter cannot sit behind us in ancient chemistry. It must wait directly ahead of us—targeting every technological species right around the stage humanity occupies today.'
+            ]
+          }
+        ]
+      }
+    },
+    {
+      id: 'R-hBUBeto-I',
+      code: 'EP. 04',
+      title: 'You Are a Type 0.7 Civilization. Here’s What Type 7 Looks Like.',
+      category: 'Cosmology',
+      duration: '5:21',
+      durationISO: 'PT5M21S',
+      date: '2026-12-23',
+      dateLabel: 'Dec 23, 2026',
+      viewsLabel: '15K+ views',
+      characters: ['Octavian', 'Vera'],
+      featured: false,
+      excerpt:
+        'From humanity’s fragile 18-terawatt footprint to Dyson swarms, galactic black hole engines, and architectures beyond spacetime.',
+      chapters: [
+        { time: '00:00', seconds: 0, label: 'Where Humanity Stands (K = 0.72)' },
+        { time: '01:22', seconds: 82, label: 'Type I & Type II: Caging a Star' },
+        { time: '02:58', seconds: 178, label: 'Type III & IV: Galactic & Cosmic Engineering' },
+        { time: '04:15', seconds: 255, label: 'Type V–VII: Speculative Multiverse Tiers' }
+      ],
+      article: {
+        readingTime: '5 min read',
+        lead:
+          'In 1964, Soviet astrophysicist Nikolai Kardashev realized that the easiest way to classify cosmic civilizations isn’t by culture or biology—it’s by raw power consumption.',
+        calloutTitle: 'Sagan’s Formula · K = (log₁₀(P) - 6) / 10',
+        calloutBody:
+          'Modern Earth commands roughly 1.8 × 10¹³ Watts, placing humanity at K ≈ 0.72. Every +1.0 step requires ten billion times more energy than the tier below it.',
+        sections: [
+          {
+            h2: 'From Planetary Fragility to Stellar Megastructures',
+            paragraphs: [
+              'At Type I (~10¹⁶ W), a civilization commands the full solar insolation and geothermal energy of its home world. At Type II (~10²⁶ W), it surrounds its host star in a swarm of solar collectors—a Dyson Swarm—making extinction by asteroid or local flare virtually impossible.',
+              'Type III (~10³⁶ W) spans an entire galaxy of hundreds of billions of stars, tapping supermassive black holes via Penrose processes and relativistic accretion jets.'
+            ]
+          },
+          {
+            h2: 'Beyond Type IV: Where Physics Meets Narrative',
+            paragraphs: [
+              'While Kardashev’s original paper stopped at Type III, modern cosmology and sci-fi extrapolate upward: Type IV manipulating dark energy across cosmic filaments, Type V traversing parallel quantum branches, and Type VI–VII operating orthogonally to linear 3D+1 spacetime itself.',
+              'As Vera reminds Octavian, advancing up the scale isn’t just an engineering problem—it requires surviving the adolescent phase at 0.7 without destroying our own biosphere first.'
+            ]
+          }
+        ]
+      }
+    },
+    {
+      id: 'lKMpa74wkkI',
+      code: 'EP. 03',
+      title: 'An Alien Took Him to the Year 5050...',
+      category: 'Lore',
+      duration: '4:07',
+      durationISO: 'PT4M7S',
+      date: '2026-12-20',
+      dateLabel: 'Dec 20, 2026',
+      viewsLabel: '13K+ views',
+      characters: ['Octavian', 'Vera'],
+      featured: false,
+      excerpt:
+        'A relativistic journey three millennia forward reveals what remains of human cities, memory, and identity by the year 5050.',
+      chapters: [
+        { time: '00:00', seconds: 0, label: 'Relativistic Departure' },
+        { time: '01:15', seconds: 75, label: 'Arrival in Earth’s 51st Century' },
+        { time: '02:45', seconds: 165, label: 'Post-Biological Consciousness' }
+      ],
+      article: {
+        readingTime: '5 min read',
+        lead:
+          'Backward time travel violates causality. Forward time travel, by contrast, is built directly into Einstein’s General Relativity—requiring only high velocity or proximity to extreme gravity.',
+        calloutTitle: 'Relativistic Time Dilation · γ = 1 / √(1 - v²/c²)',
+        calloutBody:
+          'At 99.995% the speed of light, a shipboard clock ticks 100 times slower than clocks back on Earth—turning a 30-year voyage into 3,000 years of Earth history.',
+        sections: [
+          {
+            h2: 'The One-Way Bridge to 5050',
+            paragraphs: [
+              'When Vera takes Octavian forward to the year 5050 via relativistic frame shifting, there is no paradox—only grief. Every person, city skyline, and spoken dialect from the 21st century has passed into deep memory.',
+              'Yet the Earth of 5050 is neither wasteland nor utopia; it is quieter, post-scarcity, and strangely unfamiliar—raising the central question of whether humanity survived by transforming into something no modern human would immediately recognize as human.'
+            ]
+          }
+        ]
+      }
+    },
+    {
+      id: 'VXV76KQW4t4',
+      code: 'EP. 02',
+      title: 'An Alien Explains Why Nobody Has Answered Earth',
+      category: 'Cosmology',
+      duration: '2:49',
+      durationISO: 'PT2M49S',
+      date: '2026-12-19',
+      dateLabel: 'Dec 19, 2026',
+      viewsLabel: '36K+ views',
+      characters: ['Octavian', 'Vera'],
+      featured: false,
+      excerpt:
+        'Humanity has been broadcasting radio waves for over a century. Vera reveals why intelligent civilizations choose absolute cosmic silence.',
+      chapters: [
+        { time: '00:00', seconds: 0, label: 'Earth’s Hundred-Year Broadcast' },
+        { time: '01:08', seconds: 68, label: 'Chains of Suspicion Across Light-Years' },
+        { time: '02:04', seconds: 124, label: 'Why Silence Is Survival' }
+      ],
+      article: {
+        readingTime: '4 min read',
+        lead:
+          'For over a century, SETI and active radar have treated cosmic silence as emptiness. In the Dark Forest hypothesis, silence is the unmistakable signature of a crowded, cautious universe.',
+        calloutTitle: 'Game Theory · The Chain of Suspicion',
+        calloutBody:
+          'Because light-speed lags turn every interstellar message into a multi-decade gamble, no civilization can ever verify whether a distant neighbor is benevolent before an orbital strike could arrive.',
+        sections: [
+          {
+            h2: 'The Risk of Lighting a Fire in the Dark',
+            paragraphs: [
+              'Vera explains to Octavian that survival across cosmic timescales rewards civilizations that listen quietly while masking their own electromagnetic footprint. Broadcasting Earth’s exact coordinates into deep space is not brave diplomacy—it is shouting in an unlit forest.'
+            ]
+          }
+        ]
+      }
+    },
+    {
+      id: 'E4_7P-yps_8',
+      code: 'EP. 01',
+      title: 'You Aren’t Living Your Life. You’re Watching a Replay',
+      category: 'Cosmology',
+      duration: '2:21',
+      durationISO: 'PT2M21S',
+      date: '2026-12-18',
+      dateLabel: 'Dec 18, 2026',
+      viewsLabel: '22K+ views',
+      characters: ['Octavian', 'Vera'],
+      featured: false,
+      excerpt:
+        'Where the series began: Einstein’s Block Universe and Roger Penrose’s Andromeda Paradox suggest your future already exists in 4D spacetime.',
+      chapters: [
+        { time: '00:00', seconds: 0, label: 'Does the Future Already Exist?' },
+        { time: '00:52', seconds: 52, label: 'The Andromeda Paradox' },
+        { time: '01:44', seconds: 104, label: 'Consciousness Scanning a Static Reel' }
+      ],
+      article: {
+        readingTime: '5 min read',
+        lead:
+          'Special Relativity shattered Newton’s single cosmic clock. What feels like an unfolding present moment is actually a coordinate slice unique to your exact velocity.',
+        calloutTitle: 'The Andromeda Paradox · Roger Penrose (1989)',
+        calloutBody:
+          'Two pedestrians passing each other on Earth at normal walking speed disagree on what is happening “right now” in the Andromeda galaxy (2.54 million light-years away) by several full days.',
+        sections: [
+          {
+            h2: 'The Eternalist Block Universe',
+            paragraphs: [
+              'If an event in Andromeda can simultaneously lie in one walker’s past and another walker’s future, then the future cannot be unwritten—every moment from the Big Bang to the Heat Death exists side by side in a static four-dimensional spacetime block.',
+              'In Episode 01, Vera frames human consciousness not as an author writing blank pages, but as a spotlight sliding frame-by-frame across an already completed reel.'
+            ]
+          }
+        ]
+      }
+    }
+  ],
+
+  // --------------------------------------------------------------------------
+  // 4. UNIVERSE CODEX (Characters, Physics Concepts, Canon Timeline)
+  // --------------------------------------------------------------------------
+  codex: [
+    {
+      id: 'octavian',
+      type: 'Character',
+      name: 'Octavian',
+      subtitle: 'The Human Sceptic · Earth Anchor',
+      firstAppearance: 'EP. 01',
+      summary:
+        'A sharp, grounded human observer tethered to 3D intuition and emotional stakes. Octavian refuses easy mysticism—pushing Vera to justify every cosmic claim with geometry, physics, and human consequence.',
+      tags: ['Protagonist', '3D+1 Observer', 'Earth']
+    },
+    {
+      id: 'vera',
+      type: 'Character',
+      name: 'Vera',
+      subtitle: 'The Visitor · Extraterrestrial Perspective',
+      firstAppearance: 'EP. 01',
+      summary:
+        'Calm, silver-haired, and ancient beyond human chronology. Vera speaks from outside linear terrestrial bias—treating block spacetime, deep evolutionary cycles, and higher dimensions as lived reality rather than chalkboard math.',
+      tags: ['Visitor', 'Non-Linear Perception', 'Beyond Earth']
+    },
+    {
+      id: 'silurian',
+      type: 'Physics Concept',
+      name: 'The Silurian Hypothesis',
+      subtitle: 'Schmidt & Frank (2018) · EP. 06',
+      firstAppearance: 'EP. 06',
+      summary:
+        'A rigorous astrobiological framework testing whether an industrial civilization tens of millions of years before humans would still be detectable through isotopic carbon, nitrogen, and synthetic sediment anomalies.',
+      tags: ['Deep Time', 'Geology', 'Astrobiology']
+    },
+    {
+      id: 'block-universe',
+      type: 'Physics Concept',
+      name: 'Einstein’s Block Universe',
+      subtitle: 'Eternalism & Andromeda Paradox · EP. 01',
+      firstAppearance: 'EP. 01',
+      summary:
+        'In Minkowski spacetime, past, present, and future coexist equally. Relativity of simultaneity proves there is no universal “now”—only observer-dependent slices across a 4D block.',
+      tags: ['Relativity', 'Spacetime', 'Penrose']
+    },
+    {
+      id: 'tesseract',
+      type: 'Physics Concept',
+      name: '4D Euclidean Cross-Sections',
+      subtitle: 'Ehrenfest Stability & W-Axis · EP. 08',
+      firstAppearance: 'EP. 08',
+      summary:
+        'A four-dimensional observer sees the entire interior of 3D bodies simultaneously along the orthogonal W-axis—while Ehrenfest’s theorem explains why inverse-cube gravity prevents stable 4D orbits.',
+      tags: ['4D Geometry', 'Topology', 'Ehrenfest']
+    },
+    {
+      id: 'great-filter',
+      type: 'Physics Concept',
+      name: 'The Great Filter & Dark Forest',
+      subtitle: 'Fermi Paradox Solutions · EP. 02 & EP. 05',
+      firstAppearance: 'EP. 02',
+      summary:
+        'Explores why the observable universe stays silent: either complex life faces a catastrophic bottleneck ahead of us (EP. 05), or surviving civilizations intentionally remain radiatively dark (EP. 02).',
+      tags: ['Fermi Paradox', 'SETI', 'Survival']
+    },
+    {
+      id: 'timeline-s1',
+      type: 'Timeline',
+      name: 'Season 1: First Contact Dialogues',
+      subtitle: 'Dec 18 – Dec 29, 2026 · Episodes 01–08',
+      firstAppearance: 'EP. 01',
+      summary:
+        'Begins with Vera dismantling Octavian’s perception of linear time (EP. 01), escalates through cosmic silence (EP. 02), the year 5050 (EP. 03), Kardashev Tier VII (EP. 04), Mars & Earth’s forgotten epochs (EP. 05–06), vacuum decay (EP. 07), and higher-dimensional exposure (EP. 08).',
+      tags: ['Canon', 'Season 1', 'Chronology']
+    }
+  ],
+
+  // --------------------------------------------------------------------------
+  // 5. THE VAULT (Owned Digital Products & Inner Circle Membership)
+  // Replace checkoutUrl with your live Gumroad / Lemon Squeezy product URLs.
+  // --------------------------------------------------------------------------
+  vault: {
+    products: [
+      {
+        id: 'vault-wallpapers',
+        badge: 'DIGITAL DOWNLOAD',
+        title: 'FalseNow 4K OLED Wallpaper Collection',
+        price: '$9',
+        format: '18 Files · 4K Desktop + Mobile OLED',
+        image: 'assets/hero-horizon.jpg',
+        description:
+          'Lossless, pitch-black OLED frames inspired by Season One—calibrated for true black pixels on iPhone, Android, and ultrawide studio monitors.',
+        checkoutUrl: 'https://www.youtube.com/@FalseNow',
+        ctaLabel: 'Get 4K Pack ($9)'
+      },
+      {
+        id: 'vault-dossier',
+        badge: 'FLAGSHIP EDITION',
+        title: 'The Complete Season 1 Lore & Physics Dossier (PDF)',
+        price: '$14',
+        format: '84-Page Illustrated Digital Book',
+        image: 'assets/vault-edition.jpg',
+        description:
+          'Annotated episode scripts between Octavian and Vera, full peer-reviewed physics appendices, Minkowski diagrams, and unreleased worldbuilding notes.',
+        checkoutUrl: 'https://www.youtube.com/@FalseNow',
+        ctaLabel: 'Download Dossier ($14)'
+      },
+      {
+        id: 'vault-lut-pack',
+        badge: 'CREATOR TOOLS',
+        title: 'Obsidian Cinema LUTs & Deep-Space Soundscape Pack',
+        price: '$24',
+        format: '.CUBE LUTs + 24-bit WAV Sub-Drones',
+        image: 'assets/observatory-backdrop.jpg',
+        description:
+          'The exact cyan-obsidian color grading profiles and subtle sub-bass atmospheric stems used to score FalseNow sci-fi dialogues.',
+        checkoutUrl: 'https://www.youtube.com/@FalseNow',
+        ctaLabel: 'Get Creator Pack ($24)'
+      }
+    ],
+    membership: {
+      badge: 'INNER CIRCLE SUPPORT',
+      title: 'Join the FalseNow Signal Archive',
+      price: '$5 / month',
+      description:
+        'Directly fund independent, ad-free theoretical physics storytelling while shaping Season Two.',
+      perks: [
+        '48-hour early access to every new @FalseNow episode before YouTube premiere',
+        'Vote on upcoming theoretical physics paradoxes & Season 2 story arcs',
+        'Your name or handle inscribed in the closing transmission credits',
+        'Full access to all new 4K OLED stills and monthly research notes'
+      ],
+      ctaLabel: 'Join Inner Circle',
+      membershipUrl: 'https://www.youtube.com/@FalseNow'
+    }
+  },
+
+  // --------------------------------------------------------------------------
+  // 6. STUDIO STACK (Affiliate Monetization)
+  // Every external link automatically uses rel="sponsored noopener noreferrer".
+  // --------------------------------------------------------------------------
+  studioStack: [
+    {
+      category: 'Theoretical Physics Library',
+      name: 'The Emperor’s New Mind — Roger Penrose',
+      why: 'The source inspiration behind EP. 01’s Andromeda Paradox and non-computable consciousness debates.',
+      cta: 'View Book',
+      url: 'https://en.wikipedia.org/wiki/The_Emperor%27s_New_Mind'
+    },
+    {
+      category: 'Theoretical Physics Library',
+      name: 'Flatland — Edwin A. Abbott',
+      why: 'Essential 1884 thought experiment behind EP. 08’s 4D cross-sectional geometry.',
+      cta: 'View Book',
+      url: 'https://en.wikipedia.org/wiki/Flatland'
+    },
+    {
+      category: 'Audio & Narration Chain',
+      name: 'Shure SM7dB Dynamic Vocal Microphone',
+      why: 'Warm, room-rejecting cinema dialogue clarity for Octavian and Vera voice tracks.',
+      cta: 'Check Spec',
+      url: 'https://www.shure.com/en-US/products/microphones/sm7db'
+    },
+    {
+      category: 'Color Grading & Post',
+      name: 'DaVinci Resolve Studio',
+      why: 'Node-based halation, film grain, and OLED obsidian contrast curves across every episode.',
+      cta: 'Explore Resolve',
+      url: 'https://www.blackmagicdesign.com/products/davinciresolve'
+    },
+    {
+      category: 'Visual Synthesis',
+      name: 'AI Cinema Frame & Motion Pipeline',
+      why: 'Bespoke character-consistent framing used to visualize relativistic horizons and prehistoric ruins.',
+      cta: 'Learn Workflow',
+      url: 'https://www.youtube.com/@FalseNow'
+    },
+    {
+      category: '3D Cosmology Previz',
+      name: 'Blender Open Source 3D Suite',
+      why: 'Used for 4D tesseract projections, orbital mechanics, and spatial camera blocking.',
+      cta: 'Get Blender',
+      url: 'https://www.blender.org/'
+    }
+  ],
+
+  // --------------------------------------------------------------------------
+  // 7. PARTNERS & SPONSORSHIP MEDIA KIT (Zero ads on this page)
+  // --------------------------------------------------------------------------
+  partners: {
+    metrics: [
+      { label: 'Channel Views (First 14 Days)', value: '421K+' },
+      { label: 'Breakout Episode Views', value: '246K+' },
+      { label: 'Release Velocity', value: 'Every 6 Days' },
+      { label: 'Audience Focus', value: 'STEM · AI · Sci-Fi' }
+    ],
+    audienceProfile: [
+      'Scientifically curious creators, software engineers, physics enthusiasts, and sci-fi film fans.',
+      'High-intent long-form viewers engaging with 5–7 minute narrative dialogues from start to finish.',
+      'Ideal brand fit: developer tools, AI platforms, cloud hosting, privacy/VPN, STEM education, hardware, and publishing.'
+    ],
+    packages: [
+      {
+        tier: 'TIER 01',
+        name: 'Site & Newsletter Feature',
+        price: 'Custom Quote',
+        featured: false,
+        summary: 'High-visibility brand placement across our owned audience channels.',
+        deliverables: [
+          'Dedicated sponsor spotlight inside the Transmission Dispatch email',
+          'Pinned companion banner inside our Episode Research Dossiers',
+          'Direct tracked UTM link & post-campaign click report'
+        ]
+      },
+      {
+        tier: 'TIER 02 · RECOMMENDED',
+        name: 'Mid-Roll Episode Integration',
+        price: 'Custom Quote',
+        featured: true,
+        summary: '60-second bespoke integration woven seamlessly into a @FalseNow YouTube episode.',
+        deliverables: [
+          'Custom-scripted 45–60s integration matched to the episode’s tone',
+          'Pinned top comment + primary description link on YouTube',
+          'Permanent feature inside the episode’s companion dossier on this site'
+        ]
+      },
+      {
+        tier: 'TIER 03',
+        name: 'Dedicated Episode Partner',
+        price: 'Custom Quote',
+        featured: false,
+        summary: 'Full episode co-presentation for flagship AI, tech, or science launches.',
+        deliverables: [
+          'Title-card “Presented by” placement + custom conceptual tie-in',
+          'YouTube integration + pinned comment + newsletter takeover',
+          '30-day exclusivity across the episode’s release cycle'
+        ]
+      }
+    ]
+  },
+
+  // --------------------------------------------------------------------------
+  // 8. TRUST, DISCLOSURE & LEGAL SUITE (AdSense Compliance)
+  // --------------------------------------------------------------------------
+  policies: {
+    effectiveDate: 'December 31, 2026',
+    aiAndAffiliateDisclosure:
+      'Creative & Monetization Disclosure: Visuals and characters on @FalseNow (including Octavian and Vera) are original AI-assisted cinematic creations crafted to bring peer-reviewed scientific theories and philosophical paradoxes to life. Some links in our Studio Stack are affiliate links (marked rel="sponsored"), meaning @FalseNow may earn a small commission at zero extra cost to you.',
+    about: {
+      title: 'About @FalseNow',
+      paragraphs: [
+        'Launched in December 2026, @FalseNow is an independent sci-fi and theoretical physics storytelling studio dedicated to exploring the strangest questions in cosmology, higher-dimensional geometry, deep time, and consciousness.',
+        'Rather than relying on dry textbook lectures or recycled stock footage, every episode stages a grounded, cinematic dialogue between Octavian—a curious human sceptic—and Vera—an enigmatic visitor from beyond our world.',
+        'Within its first two weeks, @FalseNow generated over 421,000 views across eight original episodes, led by its flagship Silurian Hypothesis breakdown (“Humans Weren’t the First Civilization on Earth”). New episodes premiere every 6 days on YouTube.'
+      ]
+    },
+    privacy: {
+      title: 'Privacy Policy',
+      paragraphs: [
+        'FalseNow (@FalseNow) respects your privacy. We collect only the information you voluntarily provide—such as your email address when subscribing to episode drop notifications or submitting a sponsorship inquiry.',
+        'Local browser storage (localStorage) may be used solely to remember your theme filter preferences or saved episodes on this device. We do not sell personal data to third parties.',
+        'When Google AdSense or embedded YouTube players are active, third-party vendors including Google may use cookies to serve ads or play video based on prior visits. You may opt out of personalized advertising via Google Ads Settings or your browser privacy controls.',
+        'For privacy inquiries or data deletion requests, contact partners@falsenow.com.'
+      ]
+    },
+    terms: {
+      title: 'Terms of Service',
+      paragraphs: [
+        'All original scripts, lore dossiers, character depictions (Octavian and Vera), visual compositions, and brand assets published on this website are the intellectual property of FalseNow (@FalseNow).',
+        'Scientific discussions reference published theoretical physics literature for educational and entertainment purposes. Digital downloads purchased via The Vault are licensed for personal, non-commercial use unless explicitly stated otherwise in the creator license.',
+        'We reserve the right to update episode schedules, pricing, and site policies at any time.'
+      ]
+    },
+    cookies: {
+      title: 'Cookie Policy',
+      paragraphs: [
+        'This website prioritizes zero-bloat performance and minimal tracking. Core browsing works without intrusive tracking scripts.',
+        'Essential browser storage may retain your saved episode bookmarks locally. Clicking a YouTube Facade player loads YouTube’s official embed iframe, which is subject to Google/YouTube’s cookie policies. When Google AdSense is enabled within Research Dossier articles, standard advertising cookies may be used in accordance with regional consent requirements.'
+      ]
+    }
+  }
+};
