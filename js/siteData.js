@@ -26,7 +26,7 @@ window.FALSENOW_DATA = {
     youtubeSubscribeUrl: 'https://www.youtube.com/@FalseNow?sub_confirmation=1',
 
     // Option A (Recommended): Free instant key from https://web3forms.com (enter sahilsahilimtiyaz@gmail.com)
-    web3formsAccessKey: '',
+    web3formsAccessKey: 'c4bf4b84-bacb-4743-b0dd-6e8bf5bdc3b5',
 
     // Option B: Formspree endpoint (e.g. 'https://formspree.io/f/your_id')
     formspreeEndpoint: '',

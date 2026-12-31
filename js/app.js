@@ -107,15 +107,19 @@
     // Option A: Web3Forms direct CORS JSON submission (recommended when key is configured)
     if (cfg.web3formsAccessKey) {
       try {
+        const { _subject, ...rest } = payload;
+        const body = {
+          access_key: cfg.web3formsAccessKey,
+          subject: _subject || 'New @FalseNow Website Submission',
+          from_name: '@FalseNow Website',
+          ...rest
+        };
+        if (rest.email) body.replyto = rest.email;
+
         const res = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            access_key: cfg.web3formsAccessKey,
-            subject: payload._subject || 'New @FalseNow Website Submission',
-            from_name: '@FalseNow Website',
-            ...payload
-          })
+          body: JSON.stringify(body)
         });
         const json = await res.json().catch(() => ({}));
         if (res.ok && json.success) {
