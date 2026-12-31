@@ -537,15 +537,28 @@ window.FALSENOW_DATA = {
     freeDownloads: [
       {
         id: 'vault-wallpapers',
-        badge: 'FREE DOWNLOAD · ZIP BUNDLE',
+        badge: 'FREE DOWNLOAD · PHONE ZIP PACK',
         title: 'FalseNow Phone Wallpaper Collection',
-        format: '15 High-Res PNGs · 9:16 Portrait (756×1344)',
+        format: '17 High-Res PNGs · 9:16 Portrait (756×1344)',
         image: 'assets/hero-horizon.jpg',
         description:
-          'All 15 Octavian & Vera portrait wallpapers free in one bundle—OLED minimal line art, cosmic cyberpunk nights, snowfall, golden hour, and fine-art editions.',
+          'All 17 Octavian & Vera portrait wallpapers free in one bundle—OLED minimal line art, cosmic cyberpunk nights, snowfall, ink wash, and diorama editions.',
         downloadUrl: 'downloads/FalseNow-Phone-Wallpapers-Pack.zip',
         downloadFilename: 'FalseNow-Phone-Wallpapers-Pack.zip',
-        ctaLabel: 'Download All 15 Phone Wallpapers (.zip)',
+        ctaLabel: 'Download All 17 Phone Wallpapers (.zip)',
+        individualFiles: []
+      },
+      {
+        id: 'vault-desktop-wallpapers',
+        badge: 'FREE DOWNLOAD · DESKTOP ZIP PACK',
+        title: 'FalseNow Widescreen Desktop Collection',
+        format: '20 Widescreen PNGs · 16:9 Landscape (1344×756)',
+        image: 'assets/falsenow-banner.png',
+        description:
+          'All 20 panoramic Octavian & Vera desktop wallpapers free in one archive—widescreen cyberpunk rain, orbital chrome, minimal OLED silhouettes, and fine-art stills.',
+        downloadUrl: 'downloads/FalseNow-Desktop-Wallpapers-Pack.zip',
+        downloadFilename: 'FalseNow-Desktop-Wallpapers-Pack.zip',
+        ctaLabel: 'Download All 20 Desktop Wallpapers (.zip)',
         individualFiles: []
       },
       {
@@ -668,10 +681,164 @@ window.FALSENOW_DATA = {
           resolution: '756×1344 · 9:16 PNG',
           url: 'downloads/phones/FalseNow-Phone-15-Cobalt-Tangerine-Duotone.png',
           filename: 'FalseNow-Phone-15-Cobalt-Tangerine-Duotone.png'
+        },
+        {
+          id: 'wp-phone-16',
+          title: 'Ink & Gold Wash Sketch',
+          resolution: '756×1344 · 9:16 PNG',
+          url: 'downloads/phones/FalseNow-Phone-16-Ink-Gold-Wash-Sketch.png',
+          filename: 'FalseNow-Phone-16-Ink-Gold-Wash-Sketch.png'
+        },
+        {
+          id: 'wp-phone-17',
+          title: 'Floating Isle Diorama',
+          resolution: '756×1344 · 9:16 PNG',
+          url: 'downloads/phones/FalseNow-Phone-17-Floating-Isle-Diorama.png',
+          filename: 'FalseNow-Phone-17-Floating-Isle-Diorama.png'
         }
       ],
-      // Add 16:9 / Ultrawide Desktop wallpapers here later
-      desktop: []
+      desktop: [
+        {
+          id: 'wp-desktop-01',
+          title: 'Liquid Chrome Waves',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-01-Liquid-Chrome-Waves.png',
+          filename: 'FalseNow-Desktop-01-Liquid-Chrome-Waves.png'
+        },
+        {
+          id: 'wp-desktop-02',
+          title: 'Golden Hour Overlook',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-02-Golden-Hour-Overlook.png',
+          filename: 'FalseNow-Desktop-02-Golden-Hour-Overlook.png'
+        },
+        {
+          id: 'wp-desktop-03',
+          title: 'Ink & Gold Wash Sketch',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-03-Ink-Gold-Wash-Sketch.png',
+          filename: 'FalseNow-Desktop-03-Ink-Gold-Wash-Sketch.png'
+        },
+        {
+          id: 'wp-desktop-04',
+          title: 'Midnight Transit Platform',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-04-Midnight-Transit-Platform.png',
+          filename: 'FalseNow-Desktop-04-Midnight-Transit-Platform.png'
+        },
+        {
+          id: 'wp-desktop-05',
+          title: 'Forest & Ocean Exposure',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-05-Forest-Ocean-Exposure.png',
+          filename: 'FalseNow-Desktop-05-Forest-Ocean-Exposure.png'
+        },
+        {
+          id: 'wp-desktop-06',
+          title: 'Dune Silk Horizon',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-06-Dune-Silk-Horizon.png',
+          filename: 'FalseNow-Desktop-06-Dune-Silk-Horizon.png'
+        },
+        {
+          id: 'wp-desktop-07',
+          title: 'Violet Eclipse Ring',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-07-Violet-Eclipse-Ring.png',
+          filename: 'FalseNow-Desktop-07-Violet-Eclipse-Ring.png'
+        },
+        {
+          id: 'wp-desktop-08',
+          title: 'Floating Isle Diorama',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-08-Floating-Isle-Diorama.png',
+          filename: 'FalseNow-Desktop-08-Floating-Isle-Diorama.png'
+        },
+        {
+          id: 'wp-desktop-09',
+          title: 'Snowfall Lamplight',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-09-Snowfall-Lamplight.png',
+          filename: 'FalseNow-Desktop-09-Snowfall-Lamplight.png'
+        },
+        {
+          id: 'wp-desktop-10',
+          title: 'Rain-Slick Alleyway',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-10-Rain-Slick-Alleyway.png',
+          filename: 'FalseNow-Desktop-10-Rain-Slick-Alleyway.png'
+        },
+        {
+          id: 'wp-desktop-11',
+          title: 'Low-Angle Azure Sky',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-11-Low-Angle-Azure-Sky.png',
+          filename: 'FalseNow-Desktop-11-Low-Angle-Azure-Sky.png'
+        },
+        {
+          id: 'wp-desktop-12',
+          title: 'Rain-Streaked Coupe',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-12-Rain-Streaked-Coupe.png',
+          filename: 'FalseNow-Desktop-12-Rain-Streaked-Coupe.png'
+        },
+        {
+          id: 'wp-desktop-13',
+          title: 'Venetian Blinds Chiaroscuro',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-13-Venetian-Blinds-Chiaroscuro.png',
+          filename: 'FalseNow-Desktop-13-Venetian-Blinds-Chiaroscuro.png'
+        },
+        {
+          id: 'wp-desktop-14',
+          title: 'OLED Horizon Profiles',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-14-OLED-Horizon-Profiles.png',
+          filename: 'FalseNow-Desktop-14-OLED-Horizon-Profiles.png'
+        },
+        {
+          id: 'wp-desktop-15',
+          title: 'Future Citadel Papercraft',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-15-Future-Citadel-Papercraft.png',
+          filename: 'FalseNow-Desktop-15-Future-Citadel-Papercraft.png'
+        },
+        {
+          id: 'wp-desktop-16',
+          title: 'Ancient Stone Cloister',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-16-Ancient-Stone-Cloister.png',
+          filename: 'FalseNow-Desktop-16-Ancient-Stone-Cloister.png'
+        },
+        {
+          id: 'wp-desktop-17',
+          title: 'Cyber Superbike Night',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-17-Cyber-Superbike-Night.png',
+          filename: 'FalseNow-Desktop-17-Cyber-Superbike-Night.png'
+        },
+        {
+          id: 'wp-desktop-18',
+          title: 'OLED Red Thread of Fate',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-18-OLED-Red-Thread.png',
+          filename: 'FalseNow-Desktop-18-OLED-Red-Thread.png'
+        },
+        {
+          id: 'wp-desktop-19',
+          title: 'Prismatic Light Leak',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-19-Prismatic-Light-Leak.png',
+          filename: 'FalseNow-Desktop-19-Prismatic-Light-Leak.png'
+        },
+        {
+          id: 'wp-desktop-20',
+          title: 'Limestone Atelier',
+          resolution: '1344×756 · 16:9 PNG',
+          url: 'downloads/desktop/FalseNow-Desktop-20-Limestone-Atelier.png',
+          filename: 'FalseNow-Desktop-20-Limestone-Atelier.png'
+        }
+      ]
     },
     supportNote: {
       title: 'Support @FalseNow Directly',

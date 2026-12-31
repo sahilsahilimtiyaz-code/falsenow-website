@@ -1627,9 +1627,18 @@
                 showDesktop
                   ? `
                 <div>
-                  <div style="margin-bottom:1.25rem;">
-                    <span class="meta-label amber">Widescreen 16:9 / Ultrawide</span>
-                    <h3 style="font-size:1.35rem;font-weight:700;margin:0.25rem 0 0;">Desktop</h3>
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.35rem;">
+                    <div>
+                      <span class="meta-label amber">Widescreen 16:9 · ${desktop.length} Wallpapers</span>
+                      <h3 style="font-size:1.35rem;font-weight:700;margin:0.25rem 0 0;">Desktop</h3>
+                    </div>
+                    ${
+                      desktop.length
+                        ? `<a href="downloads/FalseNow-Desktop-Wallpapers-Pack.zip" download="FalseNow-Desktop-Wallpapers-Pack.zip" class="btn btn-amber btn-sm">
+                            Download All ${desktop.length} (.zip) ↓
+                          </a>`
+                        : ''
+                    }
                   </div>
 
                   ${
@@ -1638,15 +1647,20 @@
                           ${desktop
                             .map(
                               (wp, idx) => `
-                            <article class="glass-panel" data-reveal style="padding:1rem;display:flex;flex-direction:column;gap:0.85rem;--stagger:${idx % 3};">
-                              <div class="vault-media">
-                                <img src="${esc(wp.url)}" alt="${esc(wp.title)}" loading="lazy" />
+                            <article class="glass-panel wallpaper-phone-card" data-reveal style="--stagger:${idx % 3};">
+                              <button type="button" class="wallpaper-desktop-media" data-wp-preview="${idx}" data-wp-group="desktop" aria-label="Preview ${esc(wp.title)}">
+                                <img src="${esc(wp.url)}" alt="${esc(wp.title)} — @FalseNow desktop wallpaper" loading="lazy" />
+                                <span class="wallpaper-zoom-pill">Preview</span>
+                              </button>
+                              <div class="wallpaper-phone-foot">
+                                <div>
+                                  <h4 class="wallpaper-phone-title">${esc(wp.title)}</h4>
+                                  <span class="mono" style="font-size:0.7rem;color:var(--ink-muted);">${esc(wp.resolution)}</span>
+                                </div>
+                                <a href="${esc(wp.url)}" download="${esc(wp.filename)}" class="btn btn-glass btn-sm" style="width:100%;">
+                                  Download PNG ↓
+                                </a>
                               </div>
-                              <div>
-                                <h4 class="wallpaper-phone-title">${esc(wp.title)}</h4>
-                                <span class="mono" style="font-size:0.72rem;color:var(--ink-muted);">${esc(wp.resolution)}</span>
-                              </div>
-                              <a href="${esc(wp.url)}" download="${esc(wp.filename)}" class="btn btn-glass btn-sm" style="width:100%;">Download ↓</a>
                             </article>
                           `
                             )
@@ -1688,12 +1702,12 @@
       </div>
 
       <div id="wp-lightbox" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="wp-lightbox-title">
-        <div class="glass-panel wp-lightbox-card">
+        <div id="wp-lightbox-card" class="glass-panel wp-lightbox-card">
           <div class="modal-head" style="margin-bottom:0;">
             <span id="wp-lightbox-meta" class="meta-label frost">9:16 Phone Wallpaper</span>
             <button id="wp-lightbox-close" type="button" class="btn btn-glass btn-sm">Close</button>
           </div>
-          <div class="wp-lightbox-frame">
+          <div id="wp-lightbox-frame" class="wp-lightbox-frame">
             <img id="wp-lightbox-img" src="" alt="" />
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;">
@@ -1722,6 +1736,8 @@
       });
 
     const lb = document.getElementById('wp-lightbox');
+    const lbCard = document.getElementById('wp-lightbox-card');
+    const lbFrame = document.getElementById('wp-lightbox-frame');
     const lbImg = document.getElementById('wp-lightbox-img');
     const lbTitle = document.getElementById('wp-lightbox-title');
     const lbMeta = document.getElementById('wp-lightbox-meta');
@@ -1730,23 +1746,29 @@
     const lbPrev = document.getElementById('wp-lightbox-prev');
     const lbNext = document.getElementById('wp-lightbox-next');
     let activeWpIndex = 0;
+    let activeWpGroup = 'phones';
 
-    function updateLightboxContent(index) {
-      if (!phones.length || !lb) return;
-      activeWpIndex = ((index % phones.length) + phones.length) % phones.length;
-      const wp = phones[activeWpIndex];
+    function updateLightboxContent(index, group = activeWpGroup) {
+      const list = group === 'desktop' ? desktop : phones;
+      if (!list.length || !lb) return;
+      activeWpGroup = group === 'desktop' ? 'desktop' : 'phones';
+      const isDesktop = activeWpGroup === 'desktop';
+      activeWpIndex = ((index % list.length) + list.length) % list.length;
+      const wp = list[activeWpIndex];
+      if (lbCard) lbCard.classList.toggle('is-desktop', isDesktop);
+      if (lbFrame) lbFrame.classList.toggle('is-desktop', isDesktop);
       lbImg.src = wp.url;
-      lbImg.alt = `${wp.title} — @FalseNow phone wallpaper`;
+      lbImg.alt = `${wp.title} — @FalseNow ${isDesktop ? 'desktop' : 'phone'} wallpaper`;
       lbTitle.textContent = wp.title;
-      lbMeta.textContent = `Phones · ${activeWpIndex + 1} / ${phones.length} · ${wp.resolution}`;
+      lbMeta.textContent = `${isDesktop ? 'Desktop' : 'Phones'} · ${activeWpIndex + 1} / ${list.length} · ${wp.resolution}`;
       lbDl.href = wp.url;
       lbDl.download = wp.filename;
     }
 
-    function openLightbox(index, openerEl = null) {
-      updateLightboxContent(index);
+    function openLightbox(index, openerEl = null, group = 'phones') {
+      updateLightboxContent(index, group);
       if (lb && !lb.classList.contains('open')) {
-        openDialog(lb, openerEl, (dir) => updateLightboxContent(activeWpIndex + dir));
+        openDialog(lb, openerEl, (dir) => updateLightboxContent(activeWpIndex + dir, activeWpGroup));
       }
     }
 
@@ -1754,13 +1776,14 @@
       .querySelectorAll('[data-wp-preview]')
       .forEach((btn) => {
         btn.addEventListener('click', () => {
-          openLightbox(Number(btn.dataset.wpPreview || 0), btn);
+          const group = btn.dataset.wpGroup === 'desktop' ? 'desktop' : 'phones';
+          openLightbox(Number(btn.dataset.wpPreview || 0), btn, group);
         });
       });
 
     if (lbClose) lbClose.addEventListener('click', () => closeDialog(lb));
-    if (lbPrev) lbPrev.addEventListener('click', () => updateLightboxContent(activeWpIndex - 1));
-    if (lbNext) lbNext.addEventListener('click', () => updateLightboxContent(activeWpIndex + 1));
+    if (lbPrev) lbPrev.addEventListener('click', () => updateLightboxContent(activeWpIndex - 1, activeWpGroup));
+    if (lbNext) lbNext.addEventListener('click', () => updateLightboxContent(activeWpIndex + 1, activeWpGroup));
     if (lb) {
       lb.addEventListener('click', (e) => {
         if (e.target === lb) closeDialog(lb);
