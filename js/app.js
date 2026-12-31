@@ -157,6 +157,266 @@
   }
 
   // --------------------------------------------------------------------------
+  // Automatic Live YouTube Feed Sync (Fetches every new @FalseNow upload)
+  // --------------------------------------------------------------------------
+  let ytSyncStatus = { state: 'idle', count: 0, newAdded: 0, syncedAt: '' };
+  const YT_SYNC_CACHE_KEY = 'fn_yt_sync_v1';
+  const YT_SYNC_CACHE_TTL_MS = 3 * 60 * 1000;
+
+  function formatViewsLabel(views) {
+    const n = Number(views || 0);
+    if (!Number.isFinite(n) || n <= 0) return '';
+    if (n >= 1000000) return `${(n / 1000000).toFixed(1).replace(/\.0$/, '')}M views`;
+    if (n >= 1000) return `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '')}K+ views`;
+    return `${n} views`;
+  }
+
+  function formatPublishedDate(iso) {
+    const d = iso ? new Date(iso) : new Date();
+    if (Number.isNaN(d.getTime())) {
+      return { date: '2026-12-31', dateLabel: 'Latest' };
+    }
+    const yyyy = d.getUTCFullYear();
+    const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const dd = String(d.getUTCDate()).padStart(2, '0');
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return {
+      date: `${yyyy}-${mm}-${dd}`,
+      dateLabel: `${monthNames[d.getUTCMonth()]} ${d.getUTCDate()}, ${yyyy}`
+    };
+  }
+
+  function detectEpisodeCategory(title, description) {
+    const text = `${title || ''} ${description || ''}`.toLowerCase();
+    if (/\b4d\b|fourth dimension|dimension|tesseract|ehrenfest|chiral/.test(text)) return '4D Geometry';
+    if (/earth|mars|civilization|silurian|ancient|ocean|relic/.test(text)) return 'Ancient Worlds';
+    if (/octavian|vera|lore|archive|chronicle|origin story/.test(text)) return 'Lore';
+    return 'Cosmology';
+  }
+
+  function parseClientChapters(description) {
+    const chapters = [];
+    for (const raw of String(description || '').split(/\r?\n/)) {
+      const m = raw.trim().match(/^(?:[-*•]\s*)?(\d{1,2}:\d{2}(?::\d{2})?)\s+[-–—:]?\s*(.+)$/);
+      if (!m) continue;
+      const parts = m[1].split(':').map((n) => parseInt(n, 10) || 0);
+      const seconds = parts.length === 3 ? parts[0] * 3600 + parts[1] * 60 + parts[2] : parts[0] * 60 + parts[1];
+      chapters.push({ time: m[1], seconds, label: m[2].trim() });
+    }
+    return chapters;
+  }
+
+  function cleanDescriptionParagraphs(description) {
+    const blocks = String(description || '')
+      .split(/\n{2,}/)
+      .map((b) => b.trim())
+      .filter(Boolean)
+      .filter((b) => !/^(chapters:|watch next:|subscribe to @|production\s*&|#)/i.test(b))
+      .filter((b) => !b.startsWith('►') && !b.startsWith('http'));
+
+    if (!blocks.length) {
+      return [
+        'Watch the full @FalseNow dialogue between Octavian and Vera directly above. This newly uploaded episode was automatically synced from our YouTube channel.',
+        'Explore previous peer-reviewed physics essays and character files inside the Episode Library and Universe Codex.'
+      ];
+    }
+    return blocks.slice(0, 6);
+  }
+
+  function buildEpisodeFromYouTube(video, epNumber) {
+    const { date, dateLabel } = formatPublishedDate(video.published);
+    const category = detectEpisodeCategory(video.title, video.description);
+    const paras = cleanDescriptionParagraphs(video.description);
+    const lead = paras[0];
+    const bodyParas = paras.slice(1);
+    const excerpt = lead.length > 155 ? `${lead.slice(0, 152).trim()}...` : lead;
+    const chapters =
+      Array.isArray(video.chapters) && video.chapters.length
+        ? video.chapters
+        : parseClientChapters(video.description);
+
+    return {
+      id: video.id,
+      code: `EP. ${String(epNumber).padStart(2, '0')}`,
+      title: video.title || 'New @FalseNow Episode',
+      category,
+      duration: 'YouTube',
+      durationISO: 'PT6M',
+      date,
+      dateLabel,
+      viewsLabel: formatViewsLabel(video.views) || 'New Release',
+      characters: ['Octavian', 'Vera'],
+      featured: true,
+      liveSynced: true,
+      excerpt,
+      chapters: chapters.length ? chapters : [{ time: '00:00', seconds: 0, label: 'Start Episode' }],
+      article: {
+        readingTime: 'YouTube Dispatch',
+        lead,
+        calloutTitle: `Live Sync · ${dateLabel}`,
+        calloutBody:
+          'Automatically fetched from @FalseNow on YouTube. Companion chapters and episode notes update live whenever a new video goes public.',
+        sections: [
+          {
+            h2: 'Episode Synopsis & Transmission Notes',
+            paragraphs: bodyParas.length ? bodyParas : [lead]
+          }
+        ]
+      }
+    };
+  }
+
+  async function fetchLatestYouTubeVideos(forceRefresh = false) {
+    const cfg = D().config;
+    const channelId = cfg.youtubeChannelId || 'UC4OtZ6asp80gtq1BNH82-uQ';
+
+    if (!forceRefresh) {
+      try {
+        const cachedRaw = sessionStorage.getItem(YT_SYNC_CACHE_KEY);
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw);
+          if (cached && Date.now() - cached.savedAt < YT_SYNC_CACHE_TTL_MS && Array.isArray(cached.videos)) {
+            return cached.videos;
+          }
+        }
+      } catch {}
+    }
+
+    const candidates = [
+      cfg.youtubeSyncEndpoint ? `${cfg.youtubeSyncEndpoint}?channelId=${encodeURIComponent(channelId)}` : '',
+      cfg.youtubeRemoteEndpoint ? `${cfg.youtubeRemoteEndpoint}?channelId=${encodeURIComponent(channelId)}` : ''
+    ].filter(Boolean);
+
+    for (const url of candidates) {
+      try {
+        const res = await fetch(url, { headers: { Accept: 'application/json' } });
+        if (!res.ok) continue;
+        const json = await res.json();
+        if (json && json.ok && Array.isArray(json.videos) && json.videos.length) {
+          try {
+            sessionStorage.setItem(YT_SYNC_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), videos: json.videos }));
+          } catch {}
+          return json.videos;
+        }
+      } catch {}
+    }
+
+    // Secondary public CORS bridge fallback (if custom API route is unavailable, e.g. pure static preview)
+    try {
+      const feedUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
+      const bridgeUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;
+      const res = await fetch(bridgeUrl);
+      if (res.ok) {
+        const json = await res.json();
+        if (json && json.status === 'ok' && Array.isArray(json.items)) {
+          const videos = json.items
+            .map((item) => {
+              const idMatch = String(item.link || item.guid || '').match(/(?:v=|yt:video:)([A-Za-z0-9_-]{11})/);
+              const id = idMatch ? idMatch[1] : '';
+              if (!id) return null;
+              return {
+                id,
+                title: String(item.title || '').trim(),
+                published: item.pubDate || '',
+                views: 0,
+                description: String(item.description || '').replace(/<[^>]+>/g, '\n').trim(),
+                chapters: parseClientChapters(item.description || '')
+              };
+            })
+            .filter(Boolean);
+          if (videos.length) {
+            try {
+              sessionStorage.setItem(YT_SYNC_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), videos }));
+            } catch {}
+            return videos;
+          }
+        }
+      }
+    } catch {}
+
+    return null;
+  }
+
+  async function syncYouTubeEpisodes({ forceRefresh = false, notifyIfNew = false } = {}) {
+    const data = D();
+    if (!data || !Array.isArray(data.episodes)) return;
+
+    ytSyncStatus.state = 'syncing';
+    const videos = await fetchLatestYouTubeVideos(forceRefresh);
+
+    if (!videos || !videos.length) {
+      ytSyncStatus.state = 'cached';
+      return;
+    }
+
+    let changed = false;
+    let newAdded = 0;
+    const byId = new Map(data.episodes.map((ep) => [ep.id, ep]));
+
+    // 1. Update live view counts & titles for existing curated episodes
+    for (const v of videos) {
+      const existing = byId.get(v.id);
+      if (existing) {
+        const liveViews = formatViewsLabel(v.views);
+        if (liveViews && existing.viewsLabel !== liveViews) {
+          existing.viewsLabel = liveViews;
+          changed = true;
+        }
+        const cleanTitle = String(v.title || '').trim();
+        if (cleanTitle && existing.title !== cleanTitle && !existing.liveSynced) {
+          // Keep curated titles unless YouTube title differs substantially or is newly synced
+        } else if (cleanTitle && existing.liveSynced && existing.title !== cleanTitle) {
+          existing.title = cleanTitle;
+          changed = true;
+        }
+      }
+    }
+
+    // 2. Detect brand-new uploads not yet listed in siteData.js
+    const brandNew = videos
+      .filter((v) => v.id && !byId.has(v.id))
+      .sort((a, b) => new Date(a.published || 0).getTime() - new Date(b.published || 0).getTime());
+
+    if (brandNew.length) {
+      let nextEpNum = data.episodes.length;
+      const constructed = [];
+      for (const v of brandNew) {
+        nextEpNum += 1;
+        constructed.push(buildEpisodeFromYouTube(v, nextEpNum));
+      }
+      // Prepend newest upload first
+      constructed.reverse();
+      data.episodes.forEach((ep) => {
+        ep.featured = false;
+      });
+      data.episodes.unshift(...constructed);
+      if (data.episodes[0]) data.episodes[0].featured = true;
+      data.channelStats.episodesPublished = data.episodes.length;
+      newAdded = constructed.length;
+      changed = true;
+    }
+
+    ytSyncStatus = {
+      state: 'synced',
+      count: videos.length,
+      newAdded,
+      syncedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    if (changed || forceRefresh) {
+      renderCurrentRoute({ preserveScroll: !forceRefresh });
+    }
+
+    if (newAdded > 0 && notifyIfNew) {
+      showToast(`Fetched ${newAdded} new YouTube video${newAdded > 1 ? 's' : ''} from @FalseNow!`);
+    } else if (forceRefresh && newAdded === 0 && notifyIfNew) {
+      showToast(`YouTube sync complete — all ${data.episodes.length} episodes are up to date.`);
+    }
+  }
+
+  window.FALSENOW_SYNC = syncYouTubeEpisodes;
+
+  // --------------------------------------------------------------------------
   // SaaS Motion Engine: Scroll Reveals, Cursor Spotlights & Progress Bar
   // --------------------------------------------------------------------------
   function initReveals(root) {
@@ -711,10 +971,13 @@
           <div class="container">
             <div class="section-head">
               <div>
-                <span class="meta-label frost">Season One</span>
+                <div class="section-kicker"><span class="kicker-rule" aria-hidden="true"></span><span>Live Feed · ${data.episodes.length} Episodes</span></div>
                 <h1 class="section-title">Episodes &amp; Research Dossiers</h1>
                 <p class="section-desc">Filter by physics theme or open any film to watch and read the companion breakdown.</p>
               </div>
+              <button id="sync-yt-btn" type="button" class="btn btn-glass btn-sm">
+                ${ytSyncStatus.state === 'syncing' ? 'Syncing YouTube...' : ytSyncStatus.syncedAt ? `Synced ${esc(ytSyncStatus.syncedAt)} · Refresh ↻` : 'Sync YouTube ↻'}
+              </button>
             </div>
 
             <div class="toolbar">
@@ -750,6 +1013,15 @@
         </section>
       </div>
     `;
+
+    const syncBtn = document.getElementById('sync-yt-btn');
+    if (syncBtn) {
+      syncBtn.addEventListener('click', () => {
+        syncBtn.disabled = true;
+        syncBtn.textContent = 'Checking YouTube...';
+        syncYouTubeEpisodes({ forceRefresh: true, notifyIfNew: true });
+      });
+    }
 
     stage().querySelectorAll('[data-ep-cat]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1479,7 +1751,11 @@
     });
   }
 
-  function renderCurrentRoute() {
+  function renderCurrentRoute({ preserveScroll = false } = {}) {
+    if (preserveScroll && stage().querySelector('.yt-facade iframe')) {
+      return;
+    }
+    const prevY = preserveScroll ? window.scrollY || 0 : 0;
     const raw = (window.location.hash || '#home').replace(/^#/, '');
     const [route, param] = raw.split('/');
 
@@ -1513,7 +1789,7 @@
     bindForms(stage());
     bindSpotlights(stage());
     initReveals(stage());
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    window.scrollTo({ top: prevY, behavior: 'auto' });
   }
 
   let hasRenderedOnce = false;
@@ -1594,5 +1870,6 @@
     initGlobalShell();
     initScrollEffects();
     router();
+    syncYouTubeEpisodes({ notifyIfNew: true });
   });
 })();

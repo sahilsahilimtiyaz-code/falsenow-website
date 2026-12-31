@@ -24,6 +24,9 @@ window.FALSENOW_DATA = {
     contactEmail: 'sahilsahilimtiyaz@gmail.com',
     youtubeChannelUrl: 'https://www.youtube.com/@FalseNow',
     youtubeSubscribeUrl: 'https://www.youtube.com/@FalseNow?sub_confirmation=1',
+    youtubeChannelId: 'UC4OtZ6asp80gtq1BNH82-uQ',
+    youtubeSyncEndpoint: '/api/youtube',
+    youtubeRemoteEndpoint: 'https://falsenow.vercel.app/api/youtube',
 
     // Option A (Recommended): Free instant key from https://web3forms.com (enter sahilsahilimtiyaz@gmail.com)
     web3formsAccessKey: 'c4bf4b84-bacb-4743-b0dd-6e8bf5bdc3b5',
