@@ -42,32 +42,76 @@
   }
 
   // --------------------------------------------------------------------------
-  // Real Email Delivery to sahilsahilimtiyaz@gmail.com via FormSubmit.co
+  // Real Email Delivery to sahilsahilimtiyaz@gmail.com (Web3Forms / FormSubmit)
   // --------------------------------------------------------------------------
-  async function sendToOwnerEmail(payload) {
-    const endpoint = D().config.formSubmitEndpoint;
-    const res = await fetch(endpoint, {
+  async function sendToOwnerEmail(formEl, payload) {
+    const cfg = D().config;
+
+    // If user configured a free Web3Forms access key, use Web3Forms (zero activation/CORS issues)
+    if (cfg.web3formsAccessKey) {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: cfg.web3formsAccessKey,
+          subject: payload._subject || 'New @FalseNow Website Submission',
+          from_name: '@FalseNow Website',
+          ...payload
+        })
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || `HTTP ${res.status}`);
+      }
+      return { status: 'sent', data: json };
+    }
+
+    // FormSubmit.co via FormData (avoids CORS preflight OPTIONS block)
+    const fd = new FormData();
+    Object.entries(payload).forEach(([k, v]) => fd.append(k, String(v ?? '')));
+    fd.append('_template', 'table');
+    fd.append('_honey', '');
+    fd.append('source_page', window.location.hash || '#home');
+
+    const res = await fetch(cfg.formSubmitEndpoint, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json'
-      },
-      body: JSON.stringify({
-        _template: 'table',
-        _captcha: 'false',
-        _honey: '',
-        source_page: window.location.hash || '#home',
-        ...payload
-      })
+      headers: { Accept: 'application/json' },
+      body: fd
     });
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
+
     const data = await res.json().catch(() => ({}));
-    if (data.success === 'false' || data.success === false) {
-      throw new Error(data.message || 'Submission rejected');
+    const msg = String(data.message || '');
+
+    if (msg.toLowerCase().includes('activat')) {
+      return { status: 'activation_needed', message: msg };
     }
-    return data;
+    if (!res.ok || data.success === 'false' || data.success === false) {
+      throw new Error(msg || `HTTP ${res.status}`);
+    }
+    return { status: 'sent', data };
+  }
+
+  function submitNativeFormFallback(formEl, subject) {
+    // Standard browser HTML POST bypasses JS fetch CORS/adblocker restrictions
+    let subjInput = formEl.querySelector('input[name="_subject"]');
+    if (!subjInput) {
+      subjInput = document.createElement('input');
+      subjInput.type = 'hidden';
+      subjInput.name = '_subject';
+      formEl.appendChild(subjInput);
+    }
+    subjInput.value = subject;
+
+    let nextInput = formEl.querySelector('input[name="_next"]');
+    if (!nextInput) {
+      nextInput = document.createElement('input');
+      nextInput.type = 'hidden';
+      nextInput.name = '_next';
+      formEl.appendChild(nextInput);
+    }
+    nextInput.value = window.location.href;
+    formEl.target = '_blank';
+    HTMLFormElement.prototype.submit.call(formEl);
   }
 
   // --------------------------------------------------------------------------
@@ -240,21 +284,31 @@
         if (!email) return;
 
         const originalLabel = submitBtn.textContent;
+        const subject = `New @FalseNow Dossier Subscriber: ${email}`;
         submitBtn.disabled = true;
         submitBtn.textContent = 'Sending...';
 
         try {
-          await sendToOwnerEmail({
-            _subject: `New @FalseNow Dossier Subscriber: ${email}`,
+          const result = await sendToOwnerEmail(form, {
+            _subject: subject,
             form_type: 'Dossier & Premiere Dispatch Signup',
-            subscriber_email: email
+            subscriber_email: email,
+            email
           });
           form.reset();
           const unlockBox = form.parentElement.querySelector('.js-dossier-unlocked');
           if (unlockBox) unlockBox.style.display = 'block';
-          showToast('Subscribed! Your free PDF Dossier download is unlocked below.');
+          if (result.status === 'activation_needed') {
+            showToast(`Check ${contactEmail} and click "Activate Form" in FormSubmit's email once!`);
+          } else {
+            showToast('Subscribed! Your free PDF Dossier download is unlocked below.');
+          }
         } catch (err) {
-          showToast(`Unable to reach form server right now. Email ${contactEmail} directly.`);
+          // If AJAX fetch was blocked (CORS/adblocker/extension), use native browser form POST
+          submitNativeFormFallback(form, subject);
+          const unlockBox = form.parentElement.querySelector('.js-dossier-unlocked');
+          if (unlockBox) unlockBox.style.display = 'block';
+          showToast('Submitting via secure form tab & unlocking your PDF...');
         } finally {
           submitBtn.disabled = false;
           submitBtn.textContent = originalLabel;
@@ -267,8 +321,9 @@
         e.preventDefault();
         const submitBtn = form.querySelector('button[type="submit"]');
         const fd = new FormData(form);
+        const subject = `New @FalseNow Inquiry from ${fd.get('company') || fd.get('name') || fd.get('email')}`;
         const payload = {
-          _subject: `New @FalseNow Inquiry from ${fd.get('company') || fd.get('name') || fd.get('email')}`,
+          _subject: subject,
           form_type: fd.get('package') ? 'Sponsor / Partnership Inquiry' : 'Studio Contact Message'
         };
         fd.forEach((v, k) => {
@@ -280,11 +335,16 @@
         submitBtn.textContent = 'Sending...';
 
         try {
-          await sendToOwnerEmail(payload);
+          const result = await sendToOwnerEmail(form, payload);
           form.reset();
-          showToast(`Sent directly to ${contactEmail}. Expect a reply within 48 hours.`);
+          if (result.status === 'activation_needed') {
+            showToast(`Check ${contactEmail} and click "Activate Form" in FormSubmit's email once!`);
+          } else {
+            showToast(`Sent directly to ${contactEmail}. Expect a reply within 48 hours.`);
+          }
         } catch (err) {
-          showToast(`Could not send automatically. Please email ${contactEmail} directly.`);
+          submitNativeFormFallback(form, subject);
+          showToast(`Opening secure form submission to ${contactEmail}...`);
         } finally {
           submitBtn.disabled = false;
           submitBtn.textContent = originalLabel;
@@ -1219,19 +1279,27 @@
       if (!email) return;
 
       const orig = btn.textContent;
+      const subject = `New @FalseNow Premiere Alert Subscriber: ${email}`;
       btn.disabled = true;
       btn.textContent = 'Sending...';
       try {
-        await sendToOwnerEmail({
-          _subject: `New @FalseNow Premiere Alert Subscriber: ${email}`,
+        const result = await sendToOwnerEmail(notifyForm, {
+          _subject: subject,
           form_type: 'Premiere Drop Alert',
-          subscriber_email: email
+          subscriber_email: email,
+          email
         });
         modal.classList.remove('open');
         notifyForm.reset();
-        showToast(`Premiere alert registered for ${email}.`);
+        if (result.status === 'activation_needed') {
+          showToast(`Check ${data.config.contactEmail} and click "Activate Form" in FormSubmit's email once!`);
+        } else {
+          showToast(`Premiere alert registered for ${email}.`);
+        }
       } catch (err) {
-        showToast(`Could not register right now. Email ${data.config.contactEmail} directly.`);
+        submitNativeFormFallback(notifyForm, subject);
+        modal.classList.remove('open');
+        showToast(`Opening secure form submission to ${data.config.contactEmail}...`);
       } finally {
         btn.disabled = false;
         btn.textContent = orig;

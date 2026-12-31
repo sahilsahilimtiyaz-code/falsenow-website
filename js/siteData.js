@@ -25,7 +25,10 @@ window.FALSENOW_DATA = {
     youtubeChannelUrl: 'https://www.youtube.com/@FalseNow',
     youtubeSubscribeUrl: 'https://www.youtube.com/@FalseNow?sub_confirmation=1',
 
-    // Real Form-to-Email delivery via FormSubmit.co (sends directly to sahilsahilimtiyaz@gmail.com)
+    // Option A (Recommended if FormSubmit is blocked): Free key from https://web3forms.com
+    web3formsAccessKey: '',
+
+    // Option B (Zero-signup default): FormSubmit.co sends directly to sahilsahilimtiyaz@gmail.com
     formSubmitEndpoint: 'https://formsubmit.co/ajax/sahilsahilimtiyaz@gmail.com',
     formSubmitHtmlAction: 'https://formsubmit.co/sahilsahilimtiyaz@gmail.com',
 
