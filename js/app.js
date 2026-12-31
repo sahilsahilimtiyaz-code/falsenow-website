@@ -1,7 +1,7 @@
 /**
  * ============================================================================
- * FalseNow (@FalseNow) — Main Router, YouTube Facade & Editorial Renderer
- * Zero bloated libraries. Pure GPU-accelerated transitions.
+ * FalseNow (@FalseNow) — Main Router, YouTube Facade & SaaS Motion Engine
+ * Zero bloated libraries. Pure GPU-accelerated animations.
  * ============================================================================
  */
 
@@ -15,6 +15,7 @@
   let codexSearch = '';
   let toastTimer = null;
   let countdownTimer = null;
+  let revealObserver = null;
 
   function esc(str) {
     return String(str || '')
@@ -39,6 +40,75 @@
     el.classList.add('visible');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove('visible'), 3000);
+  }
+
+  // --------------------------------------------------------------------------
+  // SaaS Motion Engine: Scroll Reveals, Cursor Spotlights & Progress Bar
+  // --------------------------------------------------------------------------
+  function initReveals(root) {
+    if (revealObserver) {
+      revealObserver.disconnect();
+    }
+    const items = root.querySelectorAll('[data-reveal]');
+    if (!items.length) return;
+
+    if (!('IntersectionObserver' in window)) {
+      items.forEach((el) => el.classList.add('revealed'));
+      return;
+    }
+
+    revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+    );
+
+    items.forEach((el) => revealObserver.observe(el));
+  }
+
+  function bindSpotlights(root) {
+    root.querySelectorAll('.glass-panel').forEach((panel) => {
+      panel.addEventListener('pointermove', (e) => {
+        const rect = panel.getBoundingClientRect();
+        panel.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        panel.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      });
+    });
+  }
+
+  function initScrollEffects() {
+    const header = document.getElementById('site-header');
+    const bar = document.getElementById('scroll-progress');
+    let ticking = false;
+
+    function update() {
+      ticking = false;
+      const y = window.scrollY || 0;
+      if (header) header.classList.toggle('scrolled', y > 20);
+      if (bar) {
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.min(1, Math.max(0, y / max));
+        bar.style.transform = `scaleX(${pct})`;
+      }
+    }
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true }
+    );
+    update();
   }
 
   // --------------------------------------------------------------------------
@@ -102,7 +172,7 @@
     return `
       <section class="section-block">
         <div class="container">
-          <div class="glass-panel capture-shell">
+          <div class="glass-panel capture-shell" data-reveal>
             <div>
               <span class="meta-label amber">Transmissions Dispatch</span>
               <h2 class="section-title">Join the private mailing list</h2>
@@ -113,7 +183,7 @@
             <div>
               <form class="capture-form js-newsletter-form">
                 <input type="email" required placeholder="you@domain.com" class="input-dark" aria-label="Email address" />
-                <button type="submit" class="btn btn-amber btn-lg">Get the Dossier</button>
+                <button type="submit" class="btn btn-amber btn-lg btn-shimmer">Get the Dossier</button>
               </form>
               <p style="font-size:0.8rem;color:var(--ink-muted);margin:0.75rem 0 0;">
                 No spam. Unsubscribe anytime.
@@ -171,11 +241,11 @@
   }
 
   // --------------------------------------------------------------------------
-  // Borderless Cinema Episode Item (Zero Chopped Text)
+  // Borderless Cinema Episode Item (Staggered Reveal + Zero Chopped Text)
   // --------------------------------------------------------------------------
-  function filmItemHTML(ep) {
+  function filmItemHTML(ep, idx = 0) {
     return `
-      <article class="film-item">
+      <article class="film-item" data-reveal style="--stagger:${idx % 4};">
         <a href="#episode/${esc(ep.id)}" class="film-thumb" aria-label="Watch ${esc(ep.title)}">
           <img
             src="${thumbHigh(ep.id)}"
@@ -248,17 +318,20 @@
           <div class="container">
             <div class="hero-grid">
               <div>
-                <div class="hero-kicker">${esc(data.config.handle)} · Sci-Fi &amp; Theoretical Physics</div>
-                <h1 class="hero-title">What if everything you assume about reality is an <em>illusion</em>?</h1>
-                <p class="hero-lead">
+                <div class="hero-kicker hero-stagger" style="--d:0;">
+                  <span class="pulse-dot" aria-hidden="true"></span>
+                  <span>${esc(data.config.handle)} · Sci-Fi &amp; Theoretical Physics</span>
+                </div>
+                <h1 class="hero-title hero-stagger" style="--d:1;">What if everything you assume about reality is an <em>illusion</em>?</h1>
+                <p class="hero-lead hero-stagger" style="--d:2;">
                   Cinematic dialogues between Octavian and Vera unpacking Einstein’s Block Universe, 4D geometry, deep time, and consciousness—grounded in real physics.
                 </p>
-                <div class="hero-ctas">
+                <div class="hero-ctas hero-stagger" style="--d:3;">
                   <a
                     href="https://www.youtube.com/watch?v=${esc(featured.id)}"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="btn btn-amber btn-lg"
+                    class="btn btn-amber btn-lg btn-shimmer"
                   >
                     Watch on YouTube (${esc(data.config.handle)})
                   </a>
@@ -266,7 +339,7 @@
                     Read Research Dossier
                   </a>
                 </div>
-                <div class="hero-stats">
+                <div class="hero-stats hero-stagger" style="--d:4;">
                   <div>
                     <div class="stat-value">${esc(data.channelStats.totalViews)}</div>
                     <div class="stat-label">Channel views</div>
@@ -282,7 +355,7 @@
                 </div>
               </div>
 
-              <div class="facade-frame">
+              <div class="facade-frame hero-stagger" style="--d:2;">
                 ${renderFacadeMarkup(featured)}
                 <div class="facade-caption">
                   <div>
@@ -316,7 +389,7 @@
         <!-- RECENT EPISODES -->
         <section class="section-block">
           <div class="container">
-            <div class="section-head">
+            <div class="section-head" data-reveal>
               <div>
                 <span class="meta-label">Filmography</span>
                 <h2 class="section-title">Latest episodes &amp; dossiers</h2>
@@ -325,15 +398,15 @@
               <a href="#episodes" class="text-link">Browse all ${data.episodes.length} episodes →</a>
             </div>
             <div class="grid-4">
-              ${recentFour.map(filmItemHTML).join('')}
+              ${recentFour.map((ep, i) => filmItemHTML(ep, i)).join('')}
             </div>
           </div>
         </section>
 
-        <!-- CODEX SPOTLIGHT -->
+        <!-- CODEX SPOTLIGHT WITH OFFICIAL HORIZON BANNER -->
         <section class="section-block">
           <div class="container">
-            <div class="section-head">
+            <div class="section-head" data-reveal>
               <div>
                 <span class="meta-label">Universe Codex</span>
                 <h2 class="section-title">Two voices across spacetime</h2>
@@ -341,11 +414,16 @@
               </div>
               <a href="#codex" class="text-link">Open full codex →</a>
             </div>
+
+            <div class="banner-showcase" data-reveal>
+              <img src="assets/falsenow-banner.png" alt="FalseNow official Cosmic Icebound Horizon artwork featuring Octavian and Vera" />
+            </div>
+
             <div class="grid-2">
               ${chars
                 .map(
-                  (c) => `
-                <article class="glass-panel" style="padding:2rem;">
+                  (c, idx) => `
+                <article class="glass-panel" data-reveal style="padding:2rem;--stagger:${idx};">
                   <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.75rem;">
                     <span class="meta-label amber">${esc(c.subtitle)}</span>
                     <span class="mono" style="font-size:0.76rem;color:var(--ink-muted);">Debut · ${esc(c.firstAppearance)}</span>
@@ -367,7 +445,7 @@
         <section class="section-block" style="border-bottom:0;">
           <div class="container">
             <div class="grid-3">
-              <article class="glass-panel" style="padding:1.85rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem;">
+              <article class="glass-panel" data-reveal style="padding:1.85rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem;--stagger:0;">
                 <div>
                   <span class="meta-label amber">The Vault</span>
                   <h3 style="font-size:1.25rem;font-weight:600;margin:0.45rem 0 0.6rem;">Digital editions &amp; wallpapers</h3>
@@ -376,7 +454,7 @@
                 <a href="#vault" class="text-link">Browse The Vault →</a>
               </article>
 
-              <article class="glass-panel" style="padding:1.85rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem;">
+              <article class="glass-panel" data-reveal style="padding:1.85rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem;--stagger:1;">
                 <div>
                   <span class="meta-label frost">Studio Stack</span>
                   <h3 style="font-size:1.25rem;font-weight:600;margin:0.45rem 0 0.6rem;">Gear, books &amp; cinema tools</h3>
@@ -385,7 +463,7 @@
                 <a href="#stack" class="text-link">Explore Studio Stack →</a>
               </article>
 
-              <article class="glass-panel" style="padding:1.85rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem;">
+              <article class="glass-panel" data-reveal style="padding:1.85rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem;--stagger:2;">
                 <div>
                   <span class="meta-label amber">Partnerships</span>
                   <h3 style="font-size:1.25rem;font-weight:600;margin:0.45rem 0 0.6rem;">Sponsor @FalseNow</h3>
@@ -469,10 +547,10 @@
 
             ${
               filtered.length
-                ? `<div class="grid-4">${filtered.map(filmItemHTML).join('')}</div>`
+                ? `<div class="grid-4">${filtered.map((ep, i) => filmItemHTML(ep, i)).join('')}</div>`
                 : `<div class="glass-panel" style="padding:3.5rem 1.5rem;text-align:center;">
                     <p style="color:var(--ink-silver);margin:0 0 1.25rem;">No episodes matched "${esc(episodeSearch)}".</p>
-                    <button id="clear-ep-filter" type="button" class="btn btn-amber">Show All Episodes</button>
+                    <button id="clear-ep-filter" type="button" class="btn btn-amber btn-shimmer">Show All Episodes</button>
                   </div>`
             }
           </div>
@@ -484,6 +562,7 @@
       btn.addEventListener('click', () => {
         episodeFilter = btn.dataset.epCat;
         renderEpisodes();
+        initReveals(stage());
       });
     });
 
@@ -492,6 +571,7 @@
       sInput.addEventListener('input', (e) => {
         episodeSearch = e.target.value;
         renderEpisodes();
+        initReveals(stage());
         const nextInput = document.getElementById('ep-search-input');
         if (nextInput) {
           nextInput.focus();
@@ -506,12 +586,13 @@
         episodeFilter = 'All';
         episodeSearch = '';
         renderEpisodes();
+        initReveals(stage());
       });
     }
   }
 
   // --------------------------------------------------------------------------
-  // VIEW 3: EPISODE READER (YouTube Facade + Chapters + Long-Form Dossier + Safe AdSense Slot)
+  // VIEW 3: EPISODE READER
   // --------------------------------------------------------------------------
   function renderEpisodeReader(id) {
     const data = D();
@@ -591,7 +672,6 @@
                 </div>
               </div>
 
-              <!-- Sidebar: Interactive Chapter Timestamps & Direct YouTube CTA -->
               <aside style="display:flex;flex-direction:column;gap:1.25rem;">
                 <div class="glass-panel" style="padding:1.5rem;">
                   <span class="meta-label amber">Episode Chapters</span>
@@ -620,7 +700,7 @@
                     href="https://www.youtube.com/watch?v=${esc(ep.id)}"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="btn btn-amber"
+                    class="btn btn-amber btn-shimmer"
                     style="width:100%;"
                   >
                     Open on YouTube (${esc(data.config.handle)})
@@ -682,6 +762,10 @@
               </div>
             </div>
 
+            <div class="banner-showcase" data-reveal>
+              <img src="assets/falsenow-banner.png" alt="FalseNow official Cosmic Icebound Horizon banner" />
+            </div>
+
             <div class="toolbar">
               <div class="pill-group">
                 ${types
@@ -706,8 +790,8 @@
             <div class="grid-3">
               ${items
                 .map(
-                  (c) => `
-                <article class="glass-panel" style="padding:1.65rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.15rem;">
+                  (c, idx) => `
+                <article class="glass-panel" data-reveal style="padding:1.65rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.15rem;--stagger:${idx % 3};">
                   <div>
                     <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.55rem;">
                       <span class="meta-label ${c.type === 'Character' ? 'amber' : 'frost'}">${esc(c.type)}</span>
@@ -736,6 +820,8 @@
       btn.addEventListener('click', () => {
         codexFilter = btn.dataset.codexType;
         renderCodex();
+        initReveals(stage());
+        bindSpotlights(stage());
       });
     });
 
@@ -744,6 +830,8 @@
       cInput.addEventListener('input', (e) => {
         codexSearch = e.target.value;
         renderCodex();
+        initReveals(stage());
+        bindSpotlights(stage());
         const next = document.getElementById('codex-search-input');
         if (next) {
           next.focus();
@@ -754,7 +842,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // VIEW 5: THE VAULT (Clean Editorial Storefront + Membership)
+  // VIEW 5: THE VAULT
   // --------------------------------------------------------------------------
   function renderVault() {
     const data = D();
@@ -780,8 +868,8 @@
             <div class="grid-3" style="margin-bottom:3.5rem;">
               ${products
                 .map(
-                  (p) => `
-                <article class="vault-card">
+                  (p, idx) => `
+                <article class="vault-card" data-reveal style="--stagger:${idx};">
                   <div class="vault-media">
                     <img src="${esc(p.image)}" alt="${esc(p.title)}" />
                   </div>
@@ -792,7 +880,7 @@
                   <p class="meta-label">${esc(p.format)}</p>
                   <p class="vault-desc">${esc(p.description)}</p>
                   <div style="padding-top:0.25rem;">
-                    <a href="${esc(p.checkoutUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-amber" style="width:100%;">
+                    <a href="${esc(p.checkoutUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-amber btn-shimmer" style="width:100%;">
                       ${esc(p.ctaLabel)}
                     </a>
                   </div>
@@ -802,14 +890,14 @@
                 .join('')}
             </div>
 
-            <div class="glass-panel tier-card featured">
+            <div class="glass-panel tier-card featured" data-reveal>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2rem;align-items:center;">
                 <div>
                   <span class="meta-label amber">Inner Circle Membership</span>
                   <h2 style="font-size:1.65rem;font-weight:700;line-height:1.25;margin:0.45rem 0;">${esc(membership.title)}</h2>
                   <p class="vault-price" style="font-size:1.15rem;margin:0 0 0.75rem;">${esc(membership.price)}</p>
                   <p style="color:var(--ink-silver);font-size:0.95rem;line-height:1.65;margin:0 0 1.4rem;">${esc(membership.description)}</p>
-                  <a href="${esc(membership.membershipUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-amber btn-lg">
+                  <a href="${esc(membership.membershipUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-amber btn-lg btn-shimmer">
                     ${esc(membership.ctaLabel)} →
                   </a>
                 </div>
@@ -825,7 +913,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // VIEW 6: STUDIO STACK (Affiliates + Explicit Disclosure)
+  // VIEW 6: STUDIO STACK
   // --------------------------------------------------------------------------
   function renderStack() {
     const data = D();
@@ -854,8 +942,8 @@
             <div class="grid-3">
               ${data.studioStack
                 .map(
-                  (item) => `
-                <article class="glass-panel" style="padding:1.65rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem;">
+                  (item, idx) => `
+                <article class="glass-panel" data-reveal style="padding:1.65rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem;--stagger:${idx % 3};">
                   <div>
                     <span class="meta-label frost">${esc(item.category)}</span>
                     <h2 style="font-size:1.18rem;font-weight:600;line-height:1.35;margin:0.45rem 0 0.65rem;">${esc(item.name)}</h2>
@@ -897,14 +985,14 @@
                 <h1 class="section-title">Partner with @FalseNow</h1>
                 <p class="section-desc">Sponsor high-retention theoretical physics &amp; AI cinema dialogues built for curious minds.</p>
               </div>
-              <a href="#sponsor-inquiry" class="btn btn-amber btn-lg">Request Rate Card</a>
+              <a href="#sponsor-inquiry" class="btn btn-amber btn-lg btn-shimmer">Request Rate Card</a>
             </div>
 
             <div class="grid-4" style="margin-bottom:2.25rem;">
               ${p.metrics
                 .map(
-                  (m) => `
-                <div class="glass-panel" style="padding:1.4rem;">
+                  (m, idx) => `
+                <div class="glass-panel" data-reveal style="padding:1.4rem;--stagger:${idx};">
                   <div class="stat-value" style="font-size:1.55rem;">${esc(m.value)}</div>
                   <div class="stat-label" style="margin-top:0.35rem;">${esc(m.label)}</div>
                 </div>
@@ -913,7 +1001,7 @@
                 .join('')}
             </div>
 
-            <div class="glass-panel" style="padding:1.85rem;margin-bottom:2.25rem;">
+            <div class="glass-panel" data-reveal style="padding:1.85rem;margin-bottom:2.25rem;">
               <span class="meta-label frost">Audience Profile</span>
               <h2 style="font-size:1.3rem;font-weight:600;margin:0.4rem 0 0.9rem;">Who watches @FalseNow</h2>
               <ul class="tier-list">
@@ -924,8 +1012,8 @@
             <div class="grid-3" style="margin-bottom:2.5rem;">
               ${p.packages
                 .map(
-                  (pkg) => `
-                <article class="glass-panel tier-card ${pkg.featured ? 'featured' : ''}">
+                  (pkg, idx) => `
+                <article class="glass-panel tier-card ${pkg.featured ? 'featured' : ''}" data-reveal style="--stagger:${idx};">
                   <div>
                     <span class="meta-label ${pkg.featured ? 'amber' : 'frost'}">${esc(pkg.tier)}</span>
                     <h3 style="font-size:1.3rem;font-weight:700;margin:0.45rem 0 0.45rem;">${esc(pkg.name)}</h3>
@@ -934,7 +1022,7 @@
                       ${pkg.deliverables.map((d) => `<li>${esc(d)}</li>`).join('')}
                     </ul>
                   </div>
-                  <a href="#sponsor-inquiry" class="btn ${pkg.featured ? 'btn-amber' : 'btn-glass'}" style="width:100%;">
+                  <a href="#sponsor-inquiry" class="btn ${pkg.featured ? 'btn-amber btn-shimmer' : 'btn-glass'}" style="width:100%;">
                     Inquire About ${esc(pkg.name)}
                   </a>
                 </article>
@@ -943,7 +1031,7 @@
                 .join('')}
             </div>
 
-            <div id="sponsor-inquiry" class="glass-panel" style="padding:clamp(1.75rem,3.5vw,2.75rem);">
+            <div id="sponsor-inquiry" class="glass-panel" data-reveal style="padding:clamp(1.75rem,3.5vw,2.75rem);">
               <span class="meta-label amber">Direct Booking</span>
               <h2 style="font-size:1.55rem;font-weight:700;margin:0.4rem 0 0.55rem;">Sponsorship inquiry</h2>
               <p style="color:var(--ink-silver);font-size:0.94rem;margin:0 0 1.5rem;">
@@ -959,7 +1047,7 @@
                 </select>
                 <textarea name="message" rows="3" required placeholder="Target launch dates, product link, and campaign objectives..." class="input-dark" style="grid-column:1/-1;" aria-label="Campaign details"></textarea>
                 <div style="grid-column:1/-1;">
-                  <button type="submit" class="btn btn-amber btn-lg">Send Sponsorship Inquiry</button>
+                  <button type="submit" class="btn btn-amber btn-lg btn-shimmer">Send Sponsorship Inquiry</button>
                 </div>
               </form>
             </div>
@@ -1007,7 +1095,7 @@
                   <input name="name" type="text" required placeholder="Your name" class="input-dark" aria-label="Your Name" />
                   <input name="email" type="email" required placeholder="Your email" class="input-dark" aria-label="Your Email" />
                   <textarea name="message" rows="4" required placeholder="Your message for @FalseNow..." class="input-dark" aria-label="Your Message"></textarea>
-                  <button type="submit" class="btn btn-amber btn-lg" style="align-self:flex-start;">Send Message</button>
+                  <button type="submit" class="btn btn-amber btn-lg btn-shimmer" style="align-self:flex-start;">Send Message</button>
                 </form>
               `
                   : ''
@@ -1060,6 +1148,8 @@
 
     bindFacades(stage());
     bindForms(stage());
+    bindSpotlights(stage());
+    initReveals(stage());
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
@@ -1092,6 +1182,7 @@
   window.addEventListener('hashchange', router);
   document.addEventListener('DOMContentLoaded', () => {
     initGlobalShell();
+    initScrollEffects();
     router();
   });
 })();

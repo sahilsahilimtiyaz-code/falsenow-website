@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FalseNow (@FalseNow) — Human-Crafted OLED Cinema Studio Design System
+   FalseNow (@FalseNow) — Luxury SaaS + A24 OLED Cinema Studio Design System
    Canvas: #030305 | Elevated Surface: #0A0A0F | Borders: rgba(255,255,255,0.08)
    Accents: Amber Gold (#F59E0B) CTAs | Frost Ice-Blue (#38BDF8) Telemetry
    Motion: Apple Keynote cubic-bezier(0.22, 1, 0.36, 1) (GPU transform/opacity)
@@ -9,10 +9,9 @@
   --bg-oled: #030305;
   --bg-surface: #0a0a0f;
   --bg-glass: rgba(10, 10, 15, 0.72);
-  --bg-hover: rgba(255, 255, 255, 0.04);
 
   --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(255, 255, 255, 0.18);
+  --border-hover: rgba(255, 255, 255, 0.2);
 
   --ink-white: #f8fafc;
   --ink-silver: #a8b0bd;
@@ -22,7 +21,7 @@
   --amber-hover: #fbbf24;
   --frost: #38bdf8;
   --frost-soft: rgba(56, 189, 248, 0.1);
-  --frost-border: rgba(56, 189, 248, 0.28);
+  --frost-border: rgba(56, 189, 248, 0.3);
 
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
@@ -30,7 +29,7 @@
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --max-w: 1200px;
-  --header-h: 70px;
+  --header-h: 72px;
   --mobile-nav-h: 64px;
 }
 
@@ -105,17 +104,40 @@ p {
 }
 
 /* ==========================================================================
-   Header
+   Scroll Progress Hairline (GPU scaleX)
+   ========================================================================== */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 90;
+  background: linear-gradient(90deg, var(--frost) 0%, var(--amber) 100%);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* ==========================================================================
+   Header & Official Brand Orb Logo
    ========================================================================== */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 60;
   height: var(--header-h);
-  background-color: rgba(3, 3, 5, 0.78);
+  background-color: rgba(3, 3, 5, 0.72);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
   border-bottom: 1px solid var(--border-subtle);
+  transition: background-color 0.35s var(--ease), border-color 0.35s var(--ease);
+}
+
+.site-header.scrolled {
+  background-color: rgba(3, 3, 5, 0.92);
+  border-bottom-color: rgba(255, 255, 255, 0.12);
 }
 
 .header-inner {
@@ -129,13 +151,33 @@ p {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.78rem;
   flex-shrink: 0;
 }
 
-.brand-mark {
-  width: 32px;
-  height: 32px;
+.brand-orb {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1.5px solid rgba(56, 189, 248, 0.48);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.18);
+  background-color: #030305;
+  flex-shrink: 0;
+  transition: transform 0.4s var(--ease), border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.brand:hover .brand-orb {
+  transform: scale(1.06);
+  border-color: rgba(56, 189, 248, 0.85);
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+}
+
+.brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.08);
 }
 
 .brand-lockup {
@@ -154,7 +196,7 @@ p {
 .brand-handle {
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  color: var(--ink-muted);
+  color: var(--frost);
   margin-top: 0.12rem;
 }
 
@@ -178,7 +220,7 @@ p {
   color: var(--ink-white);
 }
 
-.nav-item.active::after {
+.nav-item::after {
   content: "";
   position: absolute;
   left: 0;
@@ -186,6 +228,13 @@ p {
   bottom: -2px;
   height: 1.5px;
   background-color: var(--amber);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.35s var(--ease);
+}
+
+.nav-item.active::after {
+  transform: scaleX(1);
 }
 
 .header-cta {
@@ -206,9 +255,11 @@ p {
 }
 
 /* ==========================================================================
-   Buttons & Subtle Surfaces
+   Buttons, Shimmer Sweep & Interactive Spotlight Glass Panels
    ========================================================================== */
 .btn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -245,7 +296,22 @@ p {
 
 .btn-amber:hover {
   background-color: var(--amber-hover);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+}
+
+/* Specular SaaS button sweep */
+.btn-shimmer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.42) 50%, transparent 75%);
+  transform: translateX(-130%);
+  transition: transform 0.75s var(--ease);
+  pointer-events: none;
+}
+
+.btn-shimmer:hover::before {
+  transform: translateX(130%);
 }
 
 .btn-glass {
@@ -257,7 +323,7 @@ p {
 .btn-glass:hover {
   background-color: rgba(255, 255, 255, 0.1);
   border-color: var(--border-hover);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .btn-frost {
@@ -267,13 +333,41 @@ p {
 }
 
 .btn-frost:hover {
-  background-color: rgba(56, 189, 248, 0.16);
+  background-color: rgba(56, 189, 248, 0.18);
+  transform: translateY(-1px);
 }
 
+/* Glass Surface with Cursor-Tracking Radial Spotlight */
 .glass-panel {
+  position: relative;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
+  overflow: hidden;
+  transition: transform 0.45s var(--ease), border-color 0.35s var(--ease);
+}
+
+.glass-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.08), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.glass-panel:hover {
+  border-color: var(--border-hover);
+}
+
+.glass-panel:hover::before {
+  opacity: 1;
+}
+
+.glass-panel > * {
+  position: relative;
+  z-index: 1;
 }
 
 .meta-label {
@@ -291,7 +385,7 @@ p {
 }
 
 /* ==========================================================================
-   Views & Section Rhythm
+   SaaS Motion: Staggered Scroll Reveals & View Transitions
    ========================================================================== */
 .view-stage {
   min-height: calc(100vh - var(--header-h));
@@ -304,12 +398,39 @@ p {
 @keyframes viewReveal {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+.hero-stagger {
+  opacity: 0;
+  transform: translateY(16px);
+  animation: heroEnter 0.7s var(--ease) forwards;
+  animation-delay: calc(var(--d, 0) * 85ms);
+}
+
+@keyframes heroEnter {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(20px) scale(0.985);
+  transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+  transition-delay: calc(var(--stagger, 0) * 65ms);
+  will-change: opacity, transform;
+}
+
+[data-reveal].revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
 .section-block {
@@ -349,16 +470,16 @@ p {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  transition: color 0.25s ease, transform 0.25s var(--ease);
+  transition: color 0.25s ease, transform 0.3s var(--ease);
 }
 
 .text-link:hover {
   color: var(--amber);
-  transform: translateX(2px);
+  transform: translateX(3px);
 }
 
 /* ==========================================================================
-   Hero Section & YouTube Facade
+   Hero Section & Ambient Horizon Drift
    ========================================================================== */
 .hero-section {
   position: relative;
@@ -378,7 +499,18 @@ p {
   height: 100%;
   object-fit: cover;
   object-position: center 70%;
-  opacity: 0.38;
+  opacity: 0.4;
+  animation: horizonDrift 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes horizonDrift {
+  from {
+    transform: scale(1.01) translateY(0);
+  }
+  to {
+    transform: scale(1.08) translateY(-10px);
+  }
 }
 
 .hero-backdrop::after {
@@ -386,7 +518,7 @@ p {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, #030305 0%, rgba(3, 3, 5, 0.82) 55%, rgba(3, 3, 5, 0.5) 100%),
+    linear-gradient(90deg, #030305 0%, rgba(3, 3, 5, 0.82) 55%, rgba(3, 3, 5, 0.48) 100%),
     linear-gradient(180deg, rgba(3, 3, 5, 0.72) 0%, rgba(3, 3, 5, 0.15) 45%, #030305 100%);
 }
 
@@ -400,10 +532,41 @@ p {
 }
 
 .hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font-size: 0.85rem;
   font-weight: 500;
   color: var(--frost);
   margin-bottom: 1rem;
+}
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--frost);
+  position: relative;
+}
+
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 999px;
+  border: 1.5px solid var(--frost);
+  animation: dotRipple 2.4s var(--ease) infinite;
+}
+
+@keyframes dotRipple {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
 }
 
 .hero-title {
@@ -459,7 +622,7 @@ p {
   margin-top: 0.15rem;
 }
 
-/* YouTube Facade */
+/* YouTube Facade with Play Ripple */
 .facade-frame {
   display: flex;
   flex-direction: column;
@@ -475,17 +638,23 @@ p {
   border: 1px solid var(--border-subtle);
   background-color: #000;
   cursor: pointer;
+  transition: border-color 0.35s var(--ease), transform 0.45s var(--ease);
+}
+
+.yt-facade:hover {
+  border-color: rgba(245, 158, 11, 0.4);
+  transform: translateY(-2px);
 }
 
 .yt-facade img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.65s var(--ease);
+  transition: transform 0.7s var(--ease);
 }
 
 .yt-facade:hover img {
-  transform: scale(1.03);
+  transform: scale(1.04);
 }
 
 .yt-facade-overlay {
@@ -498,11 +667,12 @@ p {
 }
 
 .yt-play-btn {
-  width: 64px;
-  height: 64px;
+  position: relative;
+  width: 66px;
+  height: 66px;
   border-radius: 999px;
-  background-color: rgba(3, 3, 5, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  background-color: rgba(3, 3, 5, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   backdrop-filter: blur(12px);
   color: var(--amber);
   display: flex;
@@ -511,8 +681,17 @@ p {
   transition: transform 0.35s var(--ease), background-color 0.25s ease, color 0.25s ease;
 }
 
+.yt-play-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  animation: dotRipple 2.8s var(--ease) infinite;
+}
+
 .yt-facade:hover .yt-play-btn {
-  transform: scale(1.08);
+  transform: scale(1.09);
   background-color: var(--amber);
   color: #030305;
   border-color: var(--amber);
@@ -553,12 +732,43 @@ p {
 }
 
 /* ==========================================================================
-   Upcoming Premiere Strip (Integrated Gracefully Below Hero)
+   Official Cosmic Icebound Horizon Banner Frame
+   ========================================================================== */
+.banner-showcase {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 2.25rem;
+  background-color: #030305;
+}
+
+.banner-showcase img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 1.2s var(--ease);
+}
+
+.banner-showcase:hover img {
+  transform: scale(1.02);
+}
+
+.banner-showcase::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 60px rgba(3, 3, 5, 0.75);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Upcoming Premiere Strip
    ========================================================================== */
 .upcoming-strip {
   background-color: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
-  padding: 1.35rem 0;
+  padding: 1.45rem 0;
 }
 
 .upcoming-inner {
@@ -572,7 +782,7 @@ p {
 .upcoming-copy {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.25rem;
 }
 
 .upcoming-title-line {
@@ -582,7 +792,7 @@ p {
 }
 
 .upcoming-sub {
-  font-size: 0.84rem;
+  font-size: 0.85rem;
   color: var(--ink-silver);
 }
 
@@ -596,7 +806,7 @@ p {
 .countdown-pill {
   font-family: var(--font-mono);
   font-size: 0.82rem;
-  padding: 0.45rem 0.85rem;
+  padding: 0.48rem 0.9rem;
   border-radius: 8px;
   background-color: var(--bg-oled);
   border: 1px solid var(--border-subtle);
@@ -604,7 +814,7 @@ p {
 }
 
 /* ==========================================================================
-   Editorial Grids & Borderless Cinema Cards (No Chopped Text)
+   Editorial Grids & Borderless Cinema Cards
    ========================================================================== */
 .grid-2 {
   display: grid;
@@ -624,11 +834,15 @@ p {
   gap: 1.75rem 1.5rem;
 }
 
-/* Borderless Cinema Episode Item */
 .film-item {
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
+  transition: transform 0.4s var(--ease);
+}
+
+.film-item:hover {
+  transform: translateY(-4px);
 }
 
 .film-thumb {
@@ -639,17 +853,22 @@ p {
   overflow: hidden;
   border: 1px solid var(--border-subtle);
   background-color: #000;
+  transition: border-color 0.35s ease;
+}
+
+.film-item:hover .film-thumb {
+  border-color: var(--border-hover);
 }
 
 .film-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s var(--ease), opacity 0.3s ease;
+  transition: transform 0.65s var(--ease);
 }
 
 .film-item:hover .film-thumb img {
-  transform: scale(1.04);
+  transform: scale(1.05);
 }
 
 .film-meta-row {
@@ -712,6 +931,7 @@ p {
 .pill-btn:hover {
   color: var(--ink-white);
   border-color: var(--border-hover);
+  transform: translateY(-1px);
 }
 
 .pill-btn.active {
@@ -824,7 +1044,6 @@ textarea.input-dark {
   color: var(--ink-white);
 }
 
-/* Policy-Safe In-Article AdSense Slot */
 .adsense-article-slot {
   margin: 2.5rem 0;
   padding: 1.25rem;
@@ -864,12 +1083,13 @@ textarea.input-dark {
   font-size: 0.86rem;
   line-height: 1.45;
   cursor: pointer;
-  transition: border-color 0.25s ease, background-color 0.25s ease;
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s var(--ease);
 }
 
 .chapter-btn:hover {
   border-color: var(--frost-border);
   background-color: var(--frost-soft);
+  transform: translateX(3px);
 }
 
 .chapter-time {
@@ -886,6 +1106,11 @@ textarea.input-dark {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  transition: transform 0.4s var(--ease);
+}
+
+.vault-card:hover {
+  transform: translateY(-4px);
 }
 
 .vault-media {
@@ -900,11 +1125,11 @@ textarea.input-dark {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s var(--ease);
+  transition: transform 0.65s var(--ease);
 }
 
 .vault-card:hover .vault-media img {
-  transform: scale(1.03);
+  transform: scale(1.04);
 }
 
 .vault-header-row {
@@ -1100,6 +1325,7 @@ textarea.input-dark {
   font-size: 0.68rem;
   font-weight: 500;
   color: var(--ink-silver);
+  transition: color 0.2s ease;
 }
 
 .mobile-tab.active {
@@ -1120,6 +1346,21 @@ textarea.input-dark {
 
 .modal-backdrop.open {
   display: flex;
+}
+
+.modal-backdrop.open .modal-card {
+  animation: modalPop 0.38s var(--ease) both;
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 .modal-card {
