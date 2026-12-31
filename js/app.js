@@ -347,18 +347,29 @@
   }
 
   // --------------------------------------------------------------------------
-  // Automatic Live YouTube Feed Sync (Fetches every new @FalseNow upload)
+  // Automatic Real-Time YouTube Sync (Channel Stats + New Uploads + Views)
   // --------------------------------------------------------------------------
   let ytSyncStatus = { state: 'idle', count: 0, newAdded: 0, syncedAt: '' };
-  const YT_SYNC_CACHE_KEY = 'fn_yt_sync_v1';
-  const YT_SYNC_CACHE_TTL_MS = 3 * 60 * 1000;
+  let ytLastSyncAtMs = 0;
+  const YT_SYNC_CACHE_KEY = 'fn_yt_sync_v2';
+  const YT_SYNC_CACHE_TTL_MS = 60 * 1000;
 
   function formatViewsLabel(views) {
     const n = Number(views || 0);
     if (!Number.isFinite(n) || n <= 0) return '';
-    if (n >= 1000000) return `${(n / 1000000).toFixed(1).replace(/\.0$/, '')}M views`;
-    if (n >= 1000) return `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '')}K+ views`;
-    return `${n} views`;
+    if (n >= 1000000) return `${(Math.floor(n / 100000) / 10).toFixed(1).replace(/\.0$/, '')}M+ views`;
+    if (n >= 10000) return `${Math.floor(n / 1000)}K+ views`;
+    if (n >= 1000) return `${(Math.floor(n / 100) / 10).toFixed(1).replace(/\.0$/, '')}K+ views`;
+    return `${n.toLocaleString('en-US')} views`;
+  }
+
+  function formatCompactPlusStat(num) {
+    const n = Number(num || 0);
+    if (!Number.isFinite(n) || n <= 0) return '';
+    if (n >= 1000000) return `${(Math.floor(n / 100000) / 10).toFixed(1).replace(/\.0$/, '')}M+`;
+    if (n >= 10000) return `${Math.floor(n / 1000)}K+`;
+    if (n >= 1000) return `${(Math.floor(n / 10) / 100).toFixed(2).replace(/\.?0+$/, '')}K+`;
+    return `${n.toLocaleString('en-US')}`;
   }
 
   function formatPublishedDate(iso) {
@@ -430,8 +441,8 @@
       code: `EP. ${String(epNumber).padStart(2, '0')}`,
       title: video.title || 'New @FalseNow Episode',
       category,
-      duration: 'YouTube',
-      durationISO: 'PT6M',
+      duration: video.duration || 'YouTube',
+      durationISO: video.durationISO || 'PT6M',
       date,
       dateLabel,
       viewsLabel: formatViewsLabel(video.views) || 'New Release',
@@ -456,7 +467,7 @@
     };
   }
 
-  async function fetchLatestYouTubeVideos(forceRefresh = false) {
+  async function fetchLatestYouTubeFeed(forceRefresh = false) {
     const cfg = D().config;
     const channelId = cfg.youtubeChannelId || 'UC4OtZ6asp80gtq1BNH82-uQ';
 
@@ -466,27 +477,36 @@
         if (cachedRaw) {
           const cached = JSON.parse(cachedRaw);
           if (cached && Date.now() - cached.savedAt < YT_SYNC_CACHE_TTL_MS && Array.isArray(cached.videos)) {
-            return cached.videos;
+            return cached;
           }
         }
       } catch {}
     }
 
+    const qs = `channelId=${encodeURIComponent(channelId)}${forceRefresh ? `&refresh=1&ts=${Date.now()}` : ''}`;
     const candidates = [
-      cfg.youtubeSyncEndpoint ? `${cfg.youtubeSyncEndpoint}?channelId=${encodeURIComponent(channelId)}` : '',
-      cfg.youtubeRemoteEndpoint ? `${cfg.youtubeRemoteEndpoint}?channelId=${encodeURIComponent(channelId)}` : ''
+      cfg.youtubeSyncEndpoint ? `${cfg.youtubeSyncEndpoint}?${qs}` : '',
+      cfg.youtubeRemoteEndpoint ? `${cfg.youtubeRemoteEndpoint}?${qs}` : ''
     ].filter(Boolean);
 
     for (const url of candidates) {
       try {
-        const res = await fetch(url, { headers: { Accept: 'application/json' } });
+        const res = await fetch(url, {
+          headers: { Accept: 'application/json' },
+          cache: forceRefresh ? 'no-store' : 'default'
+        });
         if (!res.ok) continue;
         const json = await res.json();
         if (json && json.ok && Array.isArray(json.videos) && json.videos.length) {
+          const payload = {
+            savedAt: Date.now(),
+            videos: json.videos,
+            channelStats: json.channelStats || null
+          };
           try {
-            sessionStorage.setItem(YT_SYNC_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), videos: json.videos }));
+            sessionStorage.setItem(YT_SYNC_CACHE_KEY, JSON.stringify(payload));
           } catch {}
-          return json.videos;
+          return payload;
         }
       } catch {}
     }
@@ -509,16 +529,19 @@
                 title: String(item.title || '').trim(),
                 published: item.pubDate || '',
                 views: 0,
+                duration: '',
+                durationISO: '',
                 description: String(item.description || '').replace(/<[^>]+>/g, '\n').trim(),
                 chapters: parseClientChapters(item.description || '')
               };
             })
             .filter(Boolean);
           if (videos.length) {
+            const payload = { savedAt: Date.now(), videos, channelStats: null };
             try {
-              sessionStorage.setItem(YT_SYNC_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), videos }));
+              sessionStorage.setItem(YT_SYNC_CACHE_KEY, JSON.stringify(payload));
             } catch {}
-            return videos;
+            return payload;
           }
         }
       }
@@ -532,7 +555,8 @@
     if (!data || !Array.isArray(data.episodes)) return;
 
     ytSyncStatus.state = 'syncing';
-    const videos = await fetchLatestYouTubeVideos(forceRefresh);
+    const feed = await fetchLatestYouTubeFeed(forceRefresh);
+    const videos = feed && Array.isArray(feed.videos) ? feed.videos : null;
 
     if (!videos || !videos.length) {
       ytSyncStatus.state = 'cached';
@@ -543,7 +567,7 @@
     let newAdded = 0;
     const byId = new Map(data.episodes.map((ep) => [ep.id, ep]));
 
-    // 1. Update live view counts & titles for existing curated episodes
+    // 1. Update live view counts, durations & titles for existing curated episodes
     for (const v of videos) {
       const existing = byId.get(v.id);
       if (existing) {
@@ -552,10 +576,13 @@
           existing.viewsLabel = liveViews;
           changed = true;
         }
+        if (v.duration && existing.duration !== v.duration) {
+          existing.duration = v.duration;
+          if (v.durationISO) existing.durationISO = v.durationISO;
+          changed = true;
+        }
         const cleanTitle = String(v.title || '').trim();
-        if (cleanTitle && existing.title !== cleanTitle && !existing.liveSynced) {
-          // Keep curated titles unless YouTube title differs substantially or is newly synced
-        } else if (cleanTitle && existing.liveSynced && existing.title !== cleanTitle) {
+        if (cleanTitle && existing.liveSynced && existing.title !== cleanTitle) {
           existing.title = cleanTitle;
           changed = true;
         }
@@ -586,6 +613,59 @@
       changed = true;
     }
 
+    // 3. Apply real-time channel-wide stats (Total Views, Subscribers, Breakout Episode Views)
+    const cs = feed.channelStats || {};
+    const maxVideoViews = videos.reduce((mx, v) => Math.max(mx, Number(v.views || 0)), 0);
+    const rssSumViews = videos.reduce((sum, v) => sum + Number(v.views || 0), 0);
+
+    const nextTotalViews = cs.totalViewsLabel || formatCompactPlusStat(rssSumViews);
+    const nextBreakoutViews = cs.breakoutViewsLabel || formatCompactPlusStat(maxVideoViews);
+    const nextSubscribers = cs.subscribersLabel || '';
+    const nextCount = Math.max(data.episodes.length, Number(cs.videoCount || 0));
+
+    if (nextTotalViews && data.channelStats.totalViews !== nextTotalViews) {
+      data.channelStats.totalViews = nextTotalViews;
+      changed = true;
+    }
+    if (nextBreakoutViews && data.channelStats.breakoutViews !== nextBreakoutViews) {
+      data.channelStats.breakoutViews = nextBreakoutViews;
+      changed = true;
+    }
+    if (cs.breakoutTitle) {
+      data.channelStats.breakoutTitle = cs.breakoutTitle;
+    }
+    if (nextSubscribers && data.channelStats.subscribers !== nextSubscribers) {
+      data.channelStats.subscribers = nextSubscribers;
+      changed = true;
+    }
+    if (nextCount && data.channelStats.episodesPublished !== nextCount) {
+      data.channelStats.episodesPublished = nextCount;
+      changed = true;
+    }
+
+    // Keep Partners media kit metrics synchronized in real time
+    if (data.partners && Array.isArray(data.partners.metrics)) {
+      for (const m of data.partners.metrics) {
+        if ((m.key === 'totalViews' || /channel views/i.test(m.label)) && data.channelStats.totalViews) {
+          if (m.value !== data.channelStats.totalViews) {
+            m.value = data.channelStats.totalViews;
+            changed = true;
+          }
+        } else if ((m.key === 'breakoutViews' || /breakout/i.test(m.label)) && data.channelStats.breakoutViews) {
+          if (m.value !== data.channelStats.breakoutViews) {
+            m.value = data.channelStats.breakoutViews;
+            changed = true;
+          }
+        } else if ((m.key === 'subscribers' || /subscriber/i.test(m.label)) && data.channelStats.subscribers) {
+          if (m.value !== data.channelStats.subscribers) {
+            m.value = data.channelStats.subscribers;
+            changed = true;
+          }
+        }
+      }
+    }
+
+    ytLastSyncAtMs = Date.now();
     ytSyncStatus = {
       state: 'synced',
       count: videos.length,
@@ -600,7 +680,7 @@
     if (newAdded > 0 && notifyIfNew) {
       showToast(`Fetched ${newAdded} new YouTube video${newAdded > 1 ? 's' : ''} from @FalseNow!`);
     } else if (forceRefresh && newAdded === 0 && notifyIfNew) {
-      showToast(`YouTube sync complete — all ${data.episodes.length} episodes are up to date.`);
+      showToast(`Live stats updated (${data.channelStats.totalViews} views · ${data.channelStats.subscribers} subscribers).`);
     }
   }
 
@@ -1092,9 +1172,9 @@
                     <img src="assets/vault-edition.jpg" alt="FalseNow 4K OLED Wallpaper Pack and Classified Lore PDF Dossier" loading="lazy" />
                   </div>
                   <span class="meta-label amber">The Vault · 100% Free</span>
-                  <h3 style="font-size:1.45rem;font-weight:700;margin:0.45rem 0 0.65rem;">15 Phone Wallpapers &amp; Lore PDF</h3>
+                  <h3 style="font-size:1.45rem;font-weight:700;margin:0.45rem 0 0.65rem;">${((data.vault && data.vault.wallpapers && data.vault.wallpapers.phones ? data.vault.wallpapers.phones.length : 17) + (data.vault && data.vault.wallpapers && data.vault.wallpapers.desktop ? data.vault.wallpapers.desktop.length : 20))} Wallpapers &amp; Lore PDF</h3>
                   <p style="color:var(--ink-silver);font-size:0.94rem;line-height:1.68;margin:0;">
-                    Browse 15 free 9:16 Octavian &amp; Vera phone wallpapers plus the Season 1 Lore &amp; Physics Dossier PDF—zero paywalls.
+                    Browse ${(data.vault && data.vault.wallpapers && data.vault.wallpapers.phones ? data.vault.wallpapers.phones.length : 17)} phone &amp; ${(data.vault && data.vault.wallpapers && data.vault.wallpapers.desktop ? data.vault.wallpapers.desktop.length : 20)} desktop Octavian &amp; Vera wallpapers plus the Season 1 Lore &amp; Physics Dossier PDF—zero paywalls.
                   </p>
                 </div>
                 <a href="#vault" class="btn btn-amber btn-shimmer" style="align-self:flex-start;">Browse Wallpapers &amp; Vault ↓</a>
@@ -1106,7 +1186,7 @@
                     <span class="meta-label frost">Partners &amp; Open Inbox</span>
                     <h3 style="font-size:1.25rem;font-weight:600;margin:0.45rem 0 0.55rem;">Sponsor or Ask Anything</h3>
                     <p style="color:var(--ink-silver);font-size:0.92rem;line-height:1.65;margin:0;">
-                      Pitch a brand integration to 421K+ STEM viewers or ask Octavian &amp; Vera creator anything directly by email.
+                      Pitch a brand integration to ${esc(data.channelStats.totalViews)} STEM viewers or ask Octavian &amp; Vera creator anything directly by email.
                     </p>
                   </div>
                   <a href="#partners" class="text-link">Open Partners &amp; Ask Anything →</a>
@@ -1858,11 +1938,17 @@
           <div class="container">
             <div class="section-head">
               <div>
-                <div class="section-kicker"><span class="kicker-rule" aria-hidden="true"></span><span>Media Kit &amp; Open Inbox</span></div>
+                <div class="section-kicker">
+                  <span class="kicker-rule" aria-hidden="true"></span>
+                  <span>Media Kit · ${ytSyncStatus.syncedAt ? `Live @FalseNow (${esc(ytSyncStatus.syncedAt)})` : 'Live @FalseNow Telemetry'}</span>
+                </div>
                 <h1 class="section-title">Partner with @FalseNow</h1>
                 <p class="section-desc">Sponsor high-retention theoretical physics &amp; AI cinema dialogues—or use Ask Anything to write directly by email.</p>
               </div>
-              <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+              <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
+                <button id="partners-sync-btn" type="button" class="btn btn-glass btn-sm">
+                  ${ytSyncStatus.state === 'syncing' ? 'Syncing Stats...' : 'Refresh Live Stats ↻'}
+                </button>
                 <button type="button" data-jump-form="sponsor" class="btn btn-amber btn-lg btn-shimmer">Sponsor @FalseNow</button>
                 <button type="button" data-jump-form="ask" class="btn btn-frost btn-lg">Ask Anything</button>
               </div>
@@ -2102,6 +2188,15 @@
           scrollToForm(targetMode === 'ask' ? '#sponsor-inquiry textarea' : '#sponsor-inquiry input[name="company"]');
         });
       });
+
+    const pSyncBtn = document.getElementById('partners-sync-btn');
+    if (pSyncBtn) {
+      pSyncBtn.addEventListener('click', () => {
+        pSyncBtn.disabled = true;
+        pSyncBtn.textContent = 'Syncing Stats...';
+        syncYouTubeEpisodes({ forceRefresh: true, notifyIfNew: true });
+      });
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -2111,7 +2206,7 @@
     const data = D();
     const policies = data.policies;
     const isContact = key === 'contact';
-    const doc = isContact
+    const rawDoc = isContact
       ? {
           title: 'Contact @FalseNow',
           paragraphs: [
@@ -2119,6 +2214,18 @@
           ]
         }
       : policies[key] || policies.about;
+
+    const doc =
+      key === 'about'
+        ? {
+            ...rawDoc,
+            paragraphs: [
+              rawDoc.paragraphs[0],
+              rawDoc.paragraphs[1],
+              `To date, ${data.config.handle} has generated ${data.channelStats.totalViews} total views and ${data.channelStats.subscribers} subscribers across ${data.episodes.length} original episodes, led by its breakout film (“${data.channelStats.breakoutTitle || "Humans Weren't the First Civilization on Earth"}”, ${data.channelStats.breakoutViews || '248K+'} views). New episodes premiere every 6 days on YouTube.`
+            ]
+          }
+        : rawDoc;
 
     window.FALSENOW_SEO.update({
       title: `${doc.title} — ${data.config.handle}`,
@@ -2318,5 +2425,17 @@
     initScrollEffects();
     router();
     syncYouTubeEpisodes({ notifyIfNew: true });
+
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        syncYouTubeEpisodes({ forceRefresh: false, notifyIfNew: false });
+      }
+    }, 90 * 1000);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && Date.now() - ytLastSyncAtMs > 60 * 1000) {
+        syncYouTubeEpisodes({ forceRefresh: true, notifyIfNew: false });
+      }
+    });
   });
 })();

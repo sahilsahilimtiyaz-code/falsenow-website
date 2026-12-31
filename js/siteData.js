@@ -52,8 +52,9 @@ window.FALSENOW_DATA = {
   // 2. VERIFIED CHANNEL STATS & RELEASE SCHEDULE
   // --------------------------------------------------------------------------
   channelStats: {
-    subscribers: '1.47K+',
-    totalViews: '421K+',
+    subscribers: '1.49K+',
+    totalViews: '439K+',
+    breakoutViews: '248K+',
     episodesPublished: 8,
     cadence: 'Every 6 Days'
   },
@@ -198,7 +199,7 @@ window.FALSENOW_DATA = {
       durationISO: 'PT6M36S',
       date: '2026-12-25',
       dateLabel: 'Dec 25, 2026',
-      viewsLabel: '246K+ views',
+      viewsLabel: '248K+ views',
       characters: ['Octavian', 'Vera'],
       featured: false,
       excerpt:
@@ -902,10 +903,10 @@ window.FALSENOW_DATA = {
   // --------------------------------------------------------------------------
   partners: {
     metrics: [
-      { label: 'Channel Views (First 14 Days)', value: '421K+' },
-      { label: 'Breakout Episode Views', value: '246K+' },
-      { label: 'Release Velocity', value: 'Every 6 Days' },
-      { label: 'Audience Focus', value: 'STEM · AI · Sci-Fi' }
+      { key: 'totalViews', label: 'Total Channel Views', value: '439K+' },
+      { key: 'breakoutViews', label: 'Breakout Episode Views', value: '248K+' },
+      { key: 'subscribers', label: 'Channel Subscribers', value: '1.49K+' },
+      { key: 'cadence', label: 'Release Velocity', value: 'Every 6 Days' }
     ],
     audienceProfile: [
       'Scientifically curious creators, software engineers, physics enthusiasts, and sci-fi film fans.',
@@ -974,7 +975,7 @@ window.FALSENOW_DATA = {
       paragraphs: [
         'Launched in December 2026, @FalseNow is an independent sci-fi and theoretical physics storytelling studio dedicated to exploring cosmology, higher-dimensional geometry, deep time, and consciousness.',
         'Rather than relying on dry textbook lectures or recycled stock footage, every episode stages a grounded, cinematic dialogue between Octavian—a curious human sceptic—and Vera—an enigmatic visitor from beyond our world.',
-        'Within its first two weeks, @FalseNow generated over 421,000 views across eight original episodes, led by its flagship Silurian Hypothesis breakdown (“Humans Weren’t the First Civilization on Earth”). New episodes premiere every 6 days on YouTube.'
+        'To date, @FalseNow has generated over 439,000 views across eight original episodes, led by its flagship Silurian Hypothesis breakdown (“Humans Weren’t the First Civilization on Earth”). New episodes premiere every 6 days on YouTube.'
       ]
     },
     privacy: {
