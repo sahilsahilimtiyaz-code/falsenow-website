@@ -29,11 +29,11 @@
 
   <link rel="icon" type="image/png" href="assets/falsenow-logo.png" />
 
-  <!-- Typography: Plus Jakarta Sans + Instrument Serif + IBM Plex Mono -->
+  <!-- Typography: Modern Dark Cinema (Inter + Instrument Serif + JetBrains Mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
 
@@ -45,6 +45,8 @@
   <link rel="stylesheet" href="styles/main.css" />
 </head>
 <body>
+  <a href="#app-stage" class="skip-link">Skip to main content</a>
+
   <!-- Scroll Progress Hairline & Subtle Architectural Grid -->
   <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
   <div class="cosmos-grid" aria-hidden="true"></div>
@@ -80,7 +82,8 @@
           rel="noopener noreferrer"
           class="btn btn-amber btn-sm btn-shimmer"
         >
-          YouTube
+          <span>YouTube</span>
+          <svg width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="64" y1="192" x2="192" y2="64"/><polyline points="88 64 192 64 192 168"/></svg>
         </a>
       </div>
     </div>
@@ -156,42 +159,46 @@
   <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
     <div class="mobile-bottom-grid">
       <a href="#home" class="mobile-tab" data-route="home">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M152 208V160a8 8 0 0 0-8-8h-32a8 8 0 0 0-8 8v48a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8V115.5a8 8 0 0 1 2.6-5.9l80-72.7a8 8 0 0 1 10.8 0l80 72.7a8 8 0 0 1 2.6 5.9V208a8 8 0 0 1-8 8H160a8 8 0 0 1-8-8Z"/></svg>
         <span>Home</span>
       </a>
       <a href="#episodes" class="mobile-tab" data-route="episodes">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="72 40 216 128 72 216 72 40"/></svg>
         <span>Episodes</span>
       </a>
       <a href="#codex" class="mobile-tab" data-route="codex">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/></svg>
+        <svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="128" cy="128" r="96"/><path d="M36 96h184M36 160h184"/><ellipse cx="128" cy="128" rx="40" ry="96"/></svg>
         <span>Codex</span>
       </a>
       <a href="#vault" class="mobile-tab" data-route="vault">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="40" y="88" width="176" height="128" rx="12"/><path d="M92 88V64a36 36 0 0 1 72 0v24"/></svg>
         <span>Vault</span>
       </a>
       <a href="#partners" class="mobile-tab" data-route="partners">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.6 5.4L20 9.2l-4 3.9.9 5.5L12 16l-4.9 2.6.9-5.5-4-3.9 5.4-.8z"/></svg>
+        <svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="128 24 158 90 230 98 176 146 192 218 128 180 64 218 80 146 26 98 98 90 128 24"/></svg>
         <span>Partners</span>
       </a>
     </div>
   </nav>
 
   <!-- ==================== NOTIFY ME ON DROP MODAL ==================== -->
-  <div id="notify-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="notify-modal-title">
+  <div id="notify-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="notify-modal-title" aria-describedby="notify-modal-desc" aria-hidden="true">
     <div class="glass-panel modal-card">
       <div class="modal-head">
         <span class="meta-label frost">Premiere Notification</span>
-        <button id="close-notify-btn" type="button" class="btn btn-glass btn-sm">Close</button>
+        <button id="close-notify-btn" type="button" class="btn btn-glass btn-sm" aria-label="Close premiere alert dialog">Close</button>
       </div>
       <h2 id="notify-modal-title" class="modal-title">Get notified when the next episode drops</h2>
       <p id="notify-modal-desc" class="modal-copy">
         Receive an email alert whenever a new @FalseNow episode premieres, along with the free Season 1 Lore &amp; Physics Dossier PDF.
       </p>
-      <form id="notify-form" class="modal-form">
+      <form id="notify-form" class="modal-form" novalidate>
         <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
-        <input type="email" name="email" required placeholder="you@domain.com" class="input-dark" aria-label="Email address" />
+        <div class="field-group">
+          <label for="notify-email-input" class="field-label">Email address <span class="req-mark" aria-hidden="true">*</span></label>
+          <input id="notify-email-input" type="email" name="email" autocomplete="email" required placeholder="you@domain.com" class="input-dark" aria-describedby="notify-email-error" />
+          <p id="notify-email-error" class="field-error" role="alert"></p>
+        </div>
         <button type="submit" class="btn btn-amber btn-lg btn-shimmer">Send Premiere Alert</button>
       </form>
       <div id="notify-compose-fallback" class="form-compose-host"></div>

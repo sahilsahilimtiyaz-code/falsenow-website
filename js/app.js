@@ -44,6 +44,195 @@
   }
 
   // --------------------------------------------------------------------------
+  // Accessible Dialog Manager (Focus Trap + Opener Return + Escape + Arrows)
+  // --------------------------------------------------------------------------
+  let activeDialog = null;
+  let activeDialogOpener = null;
+  let activeDialogArrowCb = null;
+
+  function getDialogFocusables(dialogEl) {
+    if (!dialogEl) return [];
+    return Array.from(
+      dialogEl.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter((el) => el.offsetParent !== null);
+  }
+
+  function openDialog(modalEl, openerEl, onArrowKey = null) {
+    if (!modalEl) return;
+    activeDialogOpener = openerEl || document.activeElement;
+    activeDialog = modalEl;
+    activeDialogArrowCb = onArrowKey;
+    modalEl.classList.add('open');
+    modalEl.setAttribute('aria-hidden', 'false');
+
+    requestAnimationFrame(() => {
+      const focusables = getDialogFocusables(modalEl);
+      const preferred =
+        modalEl.querySelector('input:not([type="hidden"]), textarea') ||
+        modalEl.querySelector('#wp-lightbox-close, #close-notify-btn') ||
+        focusables[0];
+      if (preferred && typeof preferred.focus === 'function') {
+        preferred.focus();
+      }
+    });
+  }
+
+  function closeDialog(modalEl) {
+    const target = modalEl || activeDialog;
+    if (!target) return;
+    target.classList.remove('open');
+    target.setAttribute('aria-hidden', 'true');
+    const opener = activeDialogOpener;
+    if (activeDialog === target) {
+      activeDialog = null;
+      activeDialogOpener = null;
+      activeDialogArrowCb = null;
+    }
+    if (opener && typeof opener.focus === 'function' && document.contains(opener)) {
+      opener.focus();
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (!activeDialog || !activeDialog.classList.contains('open')) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeDialog(activeDialog);
+      return;
+    }
+    if (activeDialogArrowCb && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      activeDialogArrowCb(e.key === 'ArrowLeft' ? -1 : 1);
+      return;
+    }
+    if (e.key === 'Tab') {
+      const focusables = getDialogFocusables(activeDialog);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  // --------------------------------------------------------------------------
+  // Form Validation Helpers (No Premature Validation + Error Summary + Clear on Fix)
+  // --------------------------------------------------------------------------
+  function getFieldLabelText(field) {
+    if (field.id && field.form) {
+      const lbl = field.form.querySelector(`label[for="${field.id}"]`);
+      if (lbl) {
+        return lbl.textContent.replace(/\*/g, '').trim();
+      }
+    }
+    return field.getAttribute('aria-label') || 'This field';
+  }
+
+  function getFieldErrorText(field) {
+    const val = String(field.value || '').trim();
+    if (field.hasAttribute('required') && !val) {
+      return `${getFieldLabelText(field)} is required.`;
+    }
+    if (val && field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+      return 'Enter a valid email address (for example, name@domain.com).';
+    }
+    return '';
+  }
+
+  function renderSingleFieldError(field, msg) {
+    const errId = field.getAttribute('aria-describedby');
+    const errEl = errId ? document.getElementById(errId) : field.parentElement && field.parentElement.querySelector('.field-error');
+    if (msg) {
+      field.setAttribute('aria-invalid', 'true');
+      if (errEl) errEl.textContent = msg;
+    } else {
+      field.removeAttribute('aria-invalid');
+      if (errEl) errEl.textContent = '';
+    }
+  }
+
+  function validateFormFields(formEl) {
+    const fields = Array.from(formEl.querySelectorAll('input:not([type="hidden"]), textarea, select')).filter(
+      (el) => el.name !== '_honey'
+    );
+    const errors = [];
+    fields.forEach((f) => {
+      const msg = getFieldErrorText(f);
+      renderSingleFieldError(f, msg);
+      if (msg) {
+        errors.push({ id: f.id, field: f, msg });
+      }
+    });
+
+    const summaryEl = formEl.querySelector('.form-error-summary');
+    if (summaryEl) {
+      if (errors.length) {
+        summaryEl.innerHTML = `
+          <p class="form-error-summary-title">Please fix ${errors.length === 1 ? 'this field' : `these ${errors.length} fields`}:</p>
+          <ul>
+            ${errors
+              .map((err) =>
+                err.id
+                  ? `<li><a href="#${esc(err.id)}" data-focus-field="${esc(err.id)}">${esc(err.msg)}</a></li>`
+                  : `<li>${esc(err.msg)}</li>`
+              )
+              .join('')}
+          </ul>
+        `;
+        summaryEl.querySelectorAll('[data-focus-field]').forEach((a) => {
+          a.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            const target = document.getElementById(a.dataset.focusField);
+            if (target) target.focus();
+          });
+        });
+        summaryEl.focus();
+      } else {
+        summaryEl.innerHTML = '';
+      }
+    } else if (errors.length && errors[0].field) {
+      errors[0].field.focus();
+    }
+
+    return errors.length === 0;
+  }
+
+  function attachLiveFieldValidation(formEl) {
+    if (!formEl || formEl.dataset.valBound === '1') return;
+    formEl.dataset.valBound = '1';
+    const fields = Array.from(formEl.querySelectorAll('input:not([type="hidden"]), textarea, select')).filter(
+      (el) => el.name !== '_honey'
+    );
+    fields.forEach((f) => {
+      // No premature validation: validate on blur ONLY if user entered text
+      f.addEventListener('blur', () => {
+        if (String(f.value || '').trim() !== '') {
+          renderSingleFieldError(f, getFieldErrorText(f));
+        }
+      });
+      // Error clears immediately on fix
+      const onEdit = () => {
+        if (f.getAttribute('aria-invalid') === 'true') {
+          const msg = getFieldErrorText(f);
+          renderSingleFieldError(f, msg);
+          if (!msg) {
+            const summary = formEl.querySelector('.form-error-summary');
+            if (summary && !formEl.querySelector('[aria-invalid="true"]')) {
+              summary.innerHTML = '';
+            }
+          }
+        }
+      };
+      f.addEventListener('input', onEdit);
+      f.addEventListener('change', onEdit);
+    });
+  }
+
+  // --------------------------------------------------------------------------
   // Resilient Email Delivery to sahilsahilimtiyaz@gmail.com
   // Never redirects to dead external services; uses API when configured or clean in-page compose
   // --------------------------------------------------------------------------
@@ -550,6 +739,7 @@
   // --------------------------------------------------------------------------
   function renderCaptureSection() {
     const dossierUrl = D().config.dossierDownloadUrl;
+    const uid = `cap-${Math.random().toString(36).slice(2, 7)}`;
     return `
       <section class="section-block">
         <div class="container">
@@ -562,9 +752,13 @@
               </p>
             </div>
             <div>
-              <form class="capture-form js-newsletter-form">
+              <form class="capture-form js-newsletter-form" novalidate style="align-items:flex-end;">
                 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
-                <input type="email" name="email" required placeholder="you@domain.com" class="input-dark" aria-label="Email address" />
+                <div class="field-group" style="flex:1;min-width:220px;">
+                  <label for="${uid}-email" class="field-label">Email address <span class="req-mark" aria-hidden="true">*</span></label>
+                  <input id="${uid}-email" type="email" name="email" autocomplete="email" required placeholder="you@domain.com" class="input-dark" aria-label="Email address" aria-describedby="${uid}-err" />
+                  <p id="${uid}-err" class="field-error" role="alert"></p>
+                </div>
                 <button type="submit" class="btn btn-amber btn-lg btn-shimmer">Send &amp; Unlock PDF</button>
               </form>
               <div class="js-dossier-unlocked" style="display:none;margin-top:1rem;">
@@ -587,13 +781,14 @@
     const contactEmail = D().config.contactEmail;
 
     root.querySelectorAll('.js-newsletter-form').forEach((form) => {
+      attachLiveFieldValidation(form);
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (!validateFormFields(form)) return;
         const emailInput = form.querySelector('input[type="email"]');
         const submitBtn = form.querySelector('button[type="submit"]');
         const composeHost = form.parentElement.querySelector('.form-compose-host');
         const email = emailInput ? emailInput.value.trim() : '';
-        if (!email) return;
 
         const originalLabel = submitBtn.textContent;
         const subject = `New @FalseNow Dossier Subscriber: ${email}`;
@@ -604,7 +799,7 @@
           email
         };
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Preparing...';
+        submitBtn.textContent = 'Sending...';
 
         try {
           const result = await sendToOwnerEmail(payload);
@@ -633,8 +828,10 @@
     });
 
     root.querySelectorAll('.js-inquiry-form').forEach((form) => {
+      attachLiveFieldValidation(form);
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (!validateFormFields(form)) return;
         const submitBtn = form.querySelector('button[type="submit"]');
         const composeHost = form.parentElement.querySelector('.form-compose-host');
         const fd = new FormData(form);
@@ -663,7 +860,7 @@
 
         const originalLabel = submitBtn.textContent;
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Preparing...';
+        submitBtn.textContent = 'Sending...';
 
         try {
           const result = await sendToOwnerEmail(payload);
@@ -935,7 +1132,7 @@
     const notifyBtn = document.getElementById('home-notify-btn');
     if (notifyBtn) {
       notifyBtn.addEventListener('click', () => {
-        document.getElementById('notify-modal').classList.add('open');
+        openDialog(document.getElementById('notify-modal'), notifyBtn);
       });
     }
   }
@@ -986,7 +1183,7 @@
                 ${cats
                   .map(
                     (c) => `
-                  <button type="button" class="pill-btn ${episodeFilter === c ? 'active' : ''}" data-ep-cat="${esc(c)}">${esc(c)}</button>
+                  <button type="button" role="tab" aria-selected="${episodeFilter === c ? 'true' : 'false'}" class="pill-btn ${episodeFilter === c ? 'active' : ''}" data-ep-cat="${esc(c)}">${esc(c)}</button>
                 `
                   )
                   .join('')}
@@ -1136,15 +1333,15 @@
                 </div>
               </div>
 
-              <aside style="display:flex;flex-direction:column;gap:1.25rem;">
+              <aside class="reader-aside">
                 <div class="glass-panel" style="padding:1.5rem;">
                   <span class="meta-label amber">Episode Chapters</span>
                   <h2 style="font-size:1.1rem;font-weight:600;margin:0.35rem 0 1rem;">Jump to timestamp</h2>
                   <div class="chapter-list">
                     ${ep.chapters
                       .map(
-                        (ch) => `
-                      <button type="button" class="chapter-btn" data-seek-sec="${ch.seconds}">
+                        (ch, idx) => `
+                      <button type="button" class="chapter-btn ${idx === 0 ? 'is-active' : ''}" data-seek-sec="${ch.seconds}" ${idx === 0 ? 'aria-current="true"' : ''}>
                         <span class="chapter-time">${esc(ch.time)}</span>
                         <span>${esc(ch.label)}</span>
                       </button>
@@ -1178,18 +1375,23 @@
       </div>
     `;
 
-    stage()
-      .querySelectorAll('[data-seek-sec]')
-      .forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const sec = Number(btn.dataset.seekSec || 0);
-          const facade = document.querySelector('#reader-facade-host .yt-facade');
-          if (facade) {
-            mountYouTubeIframe(facade, sec);
-            showToast(`Jumping player to ${btn.querySelector('.chapter-time').textContent}`);
-          }
+    const chapterBtns = stage().querySelectorAll('[data-seek-sec]');
+    chapterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        chapterBtns.forEach((b) => {
+          b.classList.remove('is-active');
+          b.removeAttribute('aria-current');
         });
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-current', 'true');
+        const sec = Number(btn.dataset.seekSec || 0);
+        const facade = document.querySelector('#reader-facade-host .yt-facade');
+        if (facade) {
+          mountYouTubeIframe(facade, sec);
+          showToast(`Jumping player to ${btn.querySelector('.chapter-time').textContent}`);
+        }
       });
+    });
   }
 
   // --------------------------------------------------------------------------
@@ -1367,13 +1569,13 @@
                   <p class="section-desc">Filter by device category. Tap any wallpaper to inspect full-screen or save immediately.</p>
                 </div>
                 <div class="pill-group" role="tablist" aria-label="Wallpaper device categories">
-                  <button type="button" class="pill-btn ${vaultWallpaperTab === 'all' ? 'active' : ''}" data-wp-tab="all">
+                  <button type="button" role="tab" aria-selected="${vaultWallpaperTab === 'all' ? 'true' : 'false'}" class="pill-btn ${vaultWallpaperTab === 'all' ? 'active' : ''}" data-wp-tab="all">
                     All (${phones.length + desktop.length})
                   </button>
-                  <button type="button" class="pill-btn ${vaultWallpaperTab === 'phones' ? 'active' : ''}" data-wp-tab="phones">
+                  <button type="button" role="tab" aria-selected="${vaultWallpaperTab === 'phones' ? 'true' : 'false'}" class="pill-btn ${vaultWallpaperTab === 'phones' ? 'active' : ''}" data-wp-tab="phones">
                     Phones (${phones.length})
                   </button>
-                  <button type="button" class="pill-btn ${vaultWallpaperTab === 'desktop' ? 'active' : ''}" data-wp-tab="desktop">
+                  <button type="button" role="tab" aria-selected="${vaultWallpaperTab === 'desktop' ? 'true' : 'false'}" class="pill-btn ${vaultWallpaperTab === 'desktop' ? 'active' : ''}" data-wp-tab="desktop">
                     Desktop (${desktop.length})
                   </button>
                 </div>
@@ -1485,7 +1687,7 @@
         ${renderCaptureSection()}
       </div>
 
-      <div id="wp-lightbox" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wp-lightbox-title">
+      <div id="wp-lightbox" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="wp-lightbox-title">
         <div class="glass-panel wp-lightbox-card">
           <div class="modal-head" style="margin-bottom:0;">
             <span id="wp-lightbox-meta" class="meta-label frost">9:16 Phone Wallpaper</span>
@@ -1529,7 +1731,7 @@
     const lbNext = document.getElementById('wp-lightbox-next');
     let activeWpIndex = 0;
 
-    function openLightbox(index) {
+    function updateLightboxContent(index) {
       if (!phones.length || !lb) return;
       activeWpIndex = ((index % phones.length) + phones.length) % phones.length;
       const wp = phones[activeWpIndex];
@@ -1539,23 +1741,29 @@
       lbMeta.textContent = `Phones · ${activeWpIndex + 1} / ${phones.length} · ${wp.resolution}`;
       lbDl.href = wp.url;
       lbDl.download = wp.filename;
-      lb.classList.add('open');
+    }
+
+    function openLightbox(index, openerEl = null) {
+      updateLightboxContent(index);
+      if (lb && !lb.classList.contains('open')) {
+        openDialog(lb, openerEl, (dir) => updateLightboxContent(activeWpIndex + dir));
+      }
     }
 
     stage()
       .querySelectorAll('[data-wp-preview]')
       .forEach((btn) => {
         btn.addEventListener('click', () => {
-          openLightbox(Number(btn.dataset.wpPreview || 0));
+          openLightbox(Number(btn.dataset.wpPreview || 0), btn);
         });
       });
 
-    if (lbClose) lbClose.addEventListener('click', () => lb.classList.remove('open'));
-    if (lbPrev) lbPrev.addEventListener('click', () => openLightbox(activeWpIndex - 1));
-    if (lbNext) lbNext.addEventListener('click', () => openLightbox(activeWpIndex + 1));
+    if (lbClose) lbClose.addEventListener('click', () => closeDialog(lb));
+    if (lbPrev) lbPrev.addEventListener('click', () => updateLightboxContent(activeWpIndex - 1));
+    if (lbNext) lbNext.addEventListener('click', () => updateLightboxContent(activeWpIndex + 1));
     if (lb) {
       lb.addEventListener('click', (e) => {
-        if (e.target === lb) lb.classList.remove('open');
+        if (e.target === lb) closeDialog(lb);
       });
     }
   }
@@ -1729,33 +1937,64 @@
                 }<a href="mailto:${esc(data.config.contactEmail)}" style="color:var(--frost);text-decoration:underline;">${esc(data.config.contactEmail)}</a>.
               </p>
 
-              <form class="js-inquiry-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;">
+              <form class="js-inquiry-form" novalidate style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;">
                 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
                 <input type="hidden" name="mode" value="${esc(partnerFormMode)}" />
+                <div class="form-error-summary" role="alert" tabindex="-1" style="grid-column:1/-1;"></div>
 
                 ${
                   isAsk
                     ? `
-                  <input name="name" type="text" placeholder="Name or @handle (optional)" class="input-dark" aria-label="Your Name" />
-                  <input name="email" type="email" required placeholder="Your email (for reply)" class="input-dark" aria-label="Your Email" />
-                  <select name="topic" class="input-dark" aria-label="Topic">
-                    ${ask.topics.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}
-                  </select>
-                  <textarea name="message" rows="4" required placeholder="Ask a question, suggest an episode topic, or tell me anything..." class="input-dark" style="grid-column:1/-1;" aria-label="Your message"></textarea>
+                  <div class="field-group">
+                    <label for="ask-name" class="field-label">Name or @handle</label>
+                    <input id="ask-name" name="name" type="text" autocomplete="name" placeholder="Name or @handle (optional)" class="input-dark" aria-describedby="ask-name-err" />
+                    <p id="ask-name-err" class="field-error" role="alert"></p>
+                  </div>
+                  <div class="field-group">
+                    <label for="ask-email" class="field-label">Email <span class="req-mark" aria-hidden="true">*</span></label>
+                    <input id="ask-email" name="email" type="email" autocomplete="email" required placeholder="you@domain.com" class="input-dark" aria-describedby="ask-email-err" />
+                    <p id="ask-email-err" class="field-error" role="alert"></p>
+                  </div>
+                  <div class="field-group">
+                    <label for="ask-topic" class="field-label">Topic</label>
+                    <select id="ask-topic" name="topic" class="input-dark">
+                      ${ask.topics.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="field-group" style="grid-column:1/-1;">
+                    <label for="ask-message" class="field-label">Your question or note <span class="req-mark" aria-hidden="true">*</span></label>
+                    <textarea id="ask-message" name="message" rows="4" required placeholder="Ask a question, suggest an episode topic, or tell me anything..." class="input-dark" aria-describedby="ask-message-err"></textarea>
+                    <p id="ask-message-err" class="field-error" role="alert"></p>
+                  </div>
                   <div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
                     <button type="submit" class="btn btn-frost btn-lg">Send Message to @FalseNow</button>
                   </div>
                 `
                     : `
-                  <input name="company" type="text" required placeholder="Company or brand name" class="input-dark" aria-label="Company Name" />
-                  <input name="email" type="email" required placeholder="Work email" class="input-dark" aria-label="Work Email" />
-                  <select id="partner-package-select" name="package" class="input-dark" aria-label="Sponsorship Tier">
-                    <option value="Mid-Roll Episode Integration">Mid-Roll Episode Integration</option>
-                    <option value="Dedicated Episode Partner">Dedicated Episode Partner</option>
-                    <option value="Site & Dispatch Feature">Site &amp; Dispatch Feature</option>
-                    <option value="Ask Anything / Custom Message">Ask Anything / Custom Message</option>
-                  </select>
-                  <textarea name="message" rows="3" required placeholder="Target launch dates, product link, and campaign objectives..." class="input-dark" style="grid-column:1/-1;" aria-label="Campaign details"></textarea>
+                  <div class="field-group">
+                    <label for="partner-company" class="field-label">Company or brand <span class="req-mark" aria-hidden="true">*</span></label>
+                    <input id="partner-company" name="company" type="text" autocomplete="organization" required placeholder="Acme Labs" class="input-dark" aria-describedby="partner-company-err" />
+                    <p id="partner-company-err" class="field-error" role="alert"></p>
+                  </div>
+                  <div class="field-group">
+                    <label for="partner-email" class="field-label">Work email <span class="req-mark" aria-hidden="true">*</span></label>
+                    <input id="partner-email" name="email" type="email" autocomplete="email" required placeholder="name@company.com" class="input-dark" aria-describedby="partner-email-err" />
+                    <p id="partner-email-err" class="field-error" role="alert"></p>
+                  </div>
+                  <div class="field-group">
+                    <label for="partner-package-select" class="field-label">Sponsorship tier</label>
+                    <select id="partner-package-select" name="package" class="input-dark">
+                      <option value="Mid-Roll Episode Integration">Mid-Roll Episode Integration</option>
+                      <option value="Dedicated Episode Partner">Dedicated Episode Partner</option>
+                      <option value="Site & Dispatch Feature">Site &amp; Dispatch Feature</option>
+                      <option value="Ask Anything / Custom Message">Ask Anything / Custom Message</option>
+                    </select>
+                  </div>
+                  <div class="field-group" style="grid-column:1/-1;">
+                    <label for="partner-message" class="field-label">Campaign details <span class="req-mark" aria-hidden="true">*</span></label>
+                    <textarea id="partner-message" name="message" rows="3" required placeholder="Target launch dates, product link, and campaign objectives..." class="input-dark" aria-describedby="partner-message-err"></textarea>
+                    <p id="partner-message-err" class="field-error" role="alert"></p>
+                  </div>
                   <div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
                     <button type="submit" class="btn btn-amber btn-lg btn-shimmer">Send Sponsorship Inquiry</button>
                     <button type="button" data-partner-mode="ask" class="btn btn-glass">Or Ask Anything →</button>
@@ -1876,12 +2115,25 @@
               ${
                 isContact
                   ? `
-                <form class="js-inquiry-form" style="display:flex;flex-direction:column;gap:0.9rem;margin-top:1.75rem;">
+                <form class="js-inquiry-form" novalidate style="display:flex;flex-direction:column;gap:0.9rem;margin-top:1.75rem;">
                   <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
                   <input type="hidden" name="mode" value="contact" />
-                  <input name="name" type="text" required placeholder="Your name" class="input-dark" aria-label="Your Name" />
-                  <input name="email" type="email" required placeholder="Your email" class="input-dark" aria-label="Your Email" />
-                  <textarea name="message" rows="4" required placeholder="Your message for @FalseNow..." class="input-dark" aria-label="Your Message"></textarea>
+                  <div class="form-error-summary" role="alert" tabindex="-1"></div>
+                  <div class="field-group">
+                    <label for="contact-name" class="field-label">Your name <span class="req-mark" aria-hidden="true">*</span></label>
+                    <input id="contact-name" name="name" type="text" autocomplete="name" required placeholder="Your name" class="input-dark" aria-describedby="contact-name-err" />
+                    <p id="contact-name-err" class="field-error" role="alert"></p>
+                  </div>
+                  <div class="field-group">
+                    <label for="contact-email" class="field-label">Your email <span class="req-mark" aria-hidden="true">*</span></label>
+                    <input id="contact-email" name="email" type="email" autocomplete="email" required placeholder="you@domain.com" class="input-dark" aria-describedby="contact-email-err" />
+                    <p id="contact-email-err" class="field-error" role="alert"></p>
+                  </div>
+                  <div class="field-group">
+                    <label for="contact-message" class="field-label">Message <span class="req-mark" aria-hidden="true">*</span></label>
+                    <textarea id="contact-message" name="message" rows="4" required placeholder="Your message for @FalseNow..." class="input-dark" aria-describedby="contact-message-err"></textarea>
+                    <p id="contact-message-err" class="field-error" role="alert"></p>
+                  </div>
                   <button type="submit" class="btn btn-amber btn-lg btn-shimmer" style="align-self:flex-start;">Send Message</button>
                 </form>
                 <div class="form-compose-host"></div>
@@ -1914,7 +2166,13 @@
   // --------------------------------------------------------------------------
   function updateActiveNav(routeBase) {
     document.querySelectorAll('[data-route]').forEach((el) => {
-      el.classList.toggle('active', el.dataset.route === routeBase);
+      const active = el.dataset.route === routeBase;
+      el.classList.toggle('active', active);
+      if (active) {
+        el.setAttribute('aria-current', 'page');
+      } else {
+        el.removeAttribute('aria-current');
+      }
     });
   }
 
@@ -1981,7 +2239,7 @@
     const modalComposeHost = document.getElementById('notify-compose-fallback');
 
     const closeModal = () => {
-      modal.classList.remove('open');
+      closeDialog(modal);
       if (modalComposeHost) modalComposeHost.innerHTML = '';
     };
 
@@ -1989,16 +2247,11 @@
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeModal();
     });
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeModal();
-        const lb = document.getElementById('wp-lightbox');
-        if (lb) lb.classList.remove('open');
-      }
-    });
 
+    attachLiveFieldValidation(notifyForm);
     notifyForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!validateFormFields(notifyForm)) return;
       const email = notifyForm.querySelector('input[type="email"]').value.trim();
       const btn = notifyForm.querySelector('button[type="submit"]');
       if (!email) return;
