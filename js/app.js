@@ -14,6 +14,7 @@
   let codexFilter = 'All';
   let codexSearch = '';
   let partnerFormMode = 'sponsor';
+  let vaultWallpaperTab = 'all';
   let toastTimer = null;
   let revealObserver = null;
 
@@ -894,12 +895,12 @@
                     <img src="assets/vault-edition.jpg" alt="FalseNow 4K OLED Wallpaper Pack and Classified Lore PDF Dossier" loading="lazy" />
                   </div>
                   <span class="meta-label amber">The Vault · 100% Free</span>
-                  <h3 style="font-size:1.45rem;font-weight:700;margin:0.45rem 0 0.65rem;">4K OLED Wallpapers &amp; Lore PDF</h3>
+                  <h3 style="font-size:1.45rem;font-weight:700;margin:0.45rem 0 0.65rem;">15 Phone Wallpapers &amp; Lore PDF</h3>
                   <p style="color:var(--ink-silver);font-size:0.94rem;line-height:1.68;margin:0;">
-                    Download crisp 3840x2160 desktop &amp; mobile OLED wallpapers plus the full Season 1 Lore &amp; Physics Dossier free—zero paywalls.
+                    Browse 15 free 9:16 Octavian &amp; Vera phone wallpapers plus the Season 1 Lore &amp; Physics Dossier PDF—zero paywalls.
                   </p>
                 </div>
-                <a href="#vault" class="btn btn-amber btn-shimmer" style="align-self:flex-start;">Download Free in Vault ↓</a>
+                <a href="#vault" class="btn btn-amber btn-shimmer" style="align-self:flex-start;">Browse Wallpapers &amp; Vault ↓</a>
               </article>
 
               <div class="bento-stack-col">
@@ -1305,15 +1306,19 @@
   }
 
   // --------------------------------------------------------------------------
-  // VIEW 5: THE VAULT (100% Free Real Downloads — Zero Fake Checkouts)
+  // VIEW 5: THE VAULT (Free Wallpapers: Phones + Desktop & Classified Dossier)
   // --------------------------------------------------------------------------
   function renderVault() {
     const data = D();
-    const { freeDownloads, supportNote } = data.vault;
+    const { freeDownloads, wallpapers, supportNote } = data.vault;
+    const phones = (wallpapers && wallpapers.phones) || [];
+    const desktop = (wallpapers && wallpapers.desktop) || [];
+    const showPhones = vaultWallpaperTab === 'all' || vaultWallpaperTab === 'phones';
+    const showDesktop = vaultWallpaperTab === 'all' || vaultWallpaperTab === 'desktop';
 
     window.FALSENOW_SEO.update({
-      title: `The Vault — Free 4K OLED Wallpapers & PDF Dossier | ${data.config.handle}`,
-      description: 'Download free 4K OLED FalseNow desktop and mobile wallpapers plus the Classified Season 1 Lore & Physics Dossier PDF.'
+      title: `The Vault — Free Wallpapers (Phones) & PDF Dossier | ${data.config.handle}`,
+      description: 'Download 15 free vertical phone wallpapers from @FalseNow plus the Classified Season 1 Lore & Physics Dossier PDF.'
     });
 
     stage().innerHTML = `
@@ -1322,13 +1327,13 @@
           <div class="container">
             <div class="section-head">
               <div>
-                <span class="meta-label amber">Free Studio Releases</span>
+                <div class="section-kicker"><span class="kicker-rule" aria-hidden="true"></span><span>01 // Free Studio Releases</span></div>
                 <h1 class="section-title">The FalseNow Vault</h1>
-                <p class="section-desc">Completely free 4K OLED wallpapers and the Season One Lore &amp; Physics Dossier PDF—no paywalls or fake gates.</p>
+                <p class="section-desc">Completely free Octavian &amp; Vera wallpapers and the Season One Lore &amp; Physics Dossier PDF—zero paywalls.</p>
               </div>
             </div>
 
-            <div class="grid-2" style="margin-bottom:3.25rem;">
+            <div class="grid-2" style="margin-bottom:3.75rem;">
               ${freeDownloads
                 .map(
                   (item, idx) => `
@@ -1342,31 +1347,120 @@
                   </div>
                   <p class="meta-label">${esc(item.format)}</p>
                   <p class="vault-desc">${esc(item.description)}</p>
-                  <div style="display:flex;flex-direction:column;gap:0.75rem;padding-top:0.25rem;">
+                  <div style="display:flex;flex-direction:column;gap:0.75rem;padding-top:0.25rem;margin-top:auto;">
                     <a href="${esc(item.downloadUrl)}" download="${esc(item.downloadFilename)}" class="btn btn-amber btn-shimmer" style="width:100%;">
                       ${esc(item.ctaLabel)}
                     </a>
-                    ${
-                      item.individualFiles.length
-                        ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.5rem;">
-                            ${item.individualFiles
-                              .map(
-                                (f) => `
-                              <a href="${esc(f.url)}" download class="btn btn-glass btn-sm" style="justify-content:space-between;">
-                                <span>${esc(f.label)}</span>
-                                <span>↓</span>
-                              </a>
-                            `
-                              )
-                              .join('')}
-                          </div>`
-                        : ''
-                    }
                   </div>
                 </article>
               `
                 )
                 .join('')}
+            </div>
+
+            <!-- WALLPAPERS SHOWCASE: PHONES & DESKTOP -->
+            <div class="wallpapers-section">
+              <div class="section-head" data-reveal style="margin-bottom:1.75rem;">
+                <div>
+                  <div class="section-kicker"><span class="kicker-rule" aria-hidden="true"></span><span>02 // Wallpapers</span></div>
+                  <h2 class="section-title">Official Wallpaper Library</h2>
+                  <p class="section-desc">Filter by device category. Tap any wallpaper to inspect full-screen or save immediately.</p>
+                </div>
+                <div class="pill-group" role="tablist" aria-label="Wallpaper device categories">
+                  <button type="button" class="pill-btn ${vaultWallpaperTab === 'all' ? 'active' : ''}" data-wp-tab="all">
+                    All (${phones.length + desktop.length})
+                  </button>
+                  <button type="button" class="pill-btn ${vaultWallpaperTab === 'phones' ? 'active' : ''}" data-wp-tab="phones">
+                    Phones (${phones.length})
+                  </button>
+                  <button type="button" class="pill-btn ${vaultWallpaperTab === 'desktop' ? 'active' : ''}" data-wp-tab="desktop">
+                    Desktop (${desktop.length})
+                  </button>
+                </div>
+              </div>
+
+              ${
+                showPhones
+                  ? `
+                <div style="margin-bottom:3rem;">
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.35rem;">
+                    <div>
+                      <span class="meta-label frost">Vertical 9:16 Edition · ${phones.length} Wallpapers</span>
+                      <h3 style="font-size:1.35rem;font-weight:700;margin:0.25rem 0 0;">Phones</h3>
+                    </div>
+                    <a href="downloads/FalseNow-Phone-Wallpapers-Pack.zip" download="FalseNow-Phone-Wallpapers-Pack.zip" class="btn btn-frost btn-sm">
+                      Download All ${phones.length} (.zip) ↓
+                    </a>
+                  </div>
+
+                  <div class="wallpaper-phones-grid">
+                    ${phones
+                      .map(
+                        (wp, idx) => `
+                      <article class="glass-panel wallpaper-phone-card" data-reveal style="--stagger:${idx % 5};">
+                        <button type="button" class="wallpaper-phone-media" data-wp-preview="${idx}" aria-label="Preview ${esc(wp.title)}">
+                          <img src="${esc(wp.url)}" alt="${esc(wp.title)} — @FalseNow phone wallpaper" loading="lazy" />
+                          <span class="wallpaper-zoom-pill">Preview</span>
+                        </button>
+                        <div class="wallpaper-phone-foot">
+                          <div>
+                            <h4 class="wallpaper-phone-title">${esc(wp.title)}</h4>
+                            <span class="mono" style="font-size:0.7rem;color:var(--ink-muted);">${esc(wp.resolution)}</span>
+                          </div>
+                          <a href="${esc(wp.url)}" download="${esc(wp.filename)}" class="btn btn-glass btn-sm" style="width:100%;">
+                            Download PNG ↓
+                          </a>
+                        </div>
+                      </article>
+                    `
+                      )
+                      .join('')}
+                  </div>
+                </div>
+              `
+                  : ''
+              }
+
+              ${
+                showDesktop
+                  ? `
+                <div>
+                  <div style="margin-bottom:1.25rem;">
+                    <span class="meta-label amber">Widescreen 16:9 / Ultrawide</span>
+                    <h3 style="font-size:1.35rem;font-weight:700;margin:0.25rem 0 0;">Desktop</h3>
+                  </div>
+
+                  ${
+                    desktop.length
+                      ? `<div class="grid-3">
+                          ${desktop
+                            .map(
+                              (wp, idx) => `
+                            <article class="glass-panel" data-reveal style="padding:1rem;display:flex;flex-direction:column;gap:0.85rem;--stagger:${idx % 3};">
+                              <div class="vault-media">
+                                <img src="${esc(wp.url)}" alt="${esc(wp.title)}" loading="lazy" />
+                              </div>
+                              <div>
+                                <h4 class="wallpaper-phone-title">${esc(wp.title)}</h4>
+                                <span class="mono" style="font-size:0.72rem;color:var(--ink-muted);">${esc(wp.resolution)}</span>
+                              </div>
+                              <a href="${esc(wp.url)}" download="${esc(wp.filename)}" class="btn btn-glass btn-sm" style="width:100%;">Download ↓</a>
+                            </article>
+                          `
+                            )
+                            .join('')}
+                        </div>`
+                      : `<div class="glass-panel wallpaper-desktop-empty" data-reveal>
+                          <span class="meta-label frost">Coming Soon</span>
+                          <p style="color:var(--ink-silver);font-size:0.95rem;margin:0.45rem auto 0;max-width:50ch;">
+                            Desktop wallpapers are not added yet—we’ll add widescreen 4K desktop editions here next. All ${phones.length} phone wallpapers are ready to download above.
+                          </p>
+                        </div>`
+                  }
+                </div>
+              `
+                  : ''
+              }
             </div>
 
             <div class="glass-panel tier-card featured" data-reveal>
@@ -1390,7 +1484,80 @@
         </section>
         ${renderCaptureSection()}
       </div>
+
+      <div id="wp-lightbox" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wp-lightbox-title">
+        <div class="glass-panel wp-lightbox-card">
+          <div class="modal-head" style="margin-bottom:0;">
+            <span id="wp-lightbox-meta" class="meta-label frost">9:16 Phone Wallpaper</span>
+            <button id="wp-lightbox-close" type="button" class="btn btn-glass btn-sm">Close</button>
+          </div>
+          <div class="wp-lightbox-frame">
+            <img id="wp-lightbox-img" src="" alt="" />
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;">
+            <h3 id="wp-lightbox-title" style="font-size:1.05rem;font-weight:700;margin:0;">Wallpaper</h3>
+            <div style="display:flex;gap:0.4rem;">
+              <button id="wp-lightbox-prev" type="button" class="btn btn-glass btn-sm" aria-label="Previous wallpaper">←</button>
+              <button id="wp-lightbox-next" type="button" class="btn btn-glass btn-sm" aria-label="Next wallpaper">→</button>
+            </div>
+          </div>
+          <a id="wp-lightbox-download" href="#" download class="btn btn-amber btn-shimmer" style="width:100%;">
+            Download Original PNG ↓
+          </a>
+        </div>
+      </div>
     `;
+
+    stage()
+      .querySelectorAll('[data-wp-tab]')
+      .forEach((btn) => {
+        btn.addEventListener('click', () => {
+          vaultWallpaperTab = btn.dataset.wpTab || 'all';
+          renderVault();
+          bindSpotlights(stage());
+          initReveals(stage());
+        });
+      });
+
+    const lb = document.getElementById('wp-lightbox');
+    const lbImg = document.getElementById('wp-lightbox-img');
+    const lbTitle = document.getElementById('wp-lightbox-title');
+    const lbMeta = document.getElementById('wp-lightbox-meta');
+    const lbDl = document.getElementById('wp-lightbox-download');
+    const lbClose = document.getElementById('wp-lightbox-close');
+    const lbPrev = document.getElementById('wp-lightbox-prev');
+    const lbNext = document.getElementById('wp-lightbox-next');
+    let activeWpIndex = 0;
+
+    function openLightbox(index) {
+      if (!phones.length || !lb) return;
+      activeWpIndex = ((index % phones.length) + phones.length) % phones.length;
+      const wp = phones[activeWpIndex];
+      lbImg.src = wp.url;
+      lbImg.alt = `${wp.title} — @FalseNow phone wallpaper`;
+      lbTitle.textContent = wp.title;
+      lbMeta.textContent = `Phones · ${activeWpIndex + 1} / ${phones.length} · ${wp.resolution}`;
+      lbDl.href = wp.url;
+      lbDl.download = wp.filename;
+      lb.classList.add('open');
+    }
+
+    stage()
+      .querySelectorAll('[data-wp-preview]')
+      .forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openLightbox(Number(btn.dataset.wpPreview || 0));
+        });
+      });
+
+    if (lbClose) lbClose.addEventListener('click', () => lb.classList.remove('open'));
+    if (lbPrev) lbPrev.addEventListener('click', () => openLightbox(activeWpIndex - 1));
+    if (lbNext) lbNext.addEventListener('click', () => openLightbox(activeWpIndex + 1));
+    if (lb) {
+      lb.addEventListener('click', (e) => {
+        if (e.target === lb) lb.classList.remove('open');
+      });
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -1823,7 +1990,11 @@
       if (e.target === modal) closeModal();
     });
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Escape') {
+        closeModal();
+        const lb = document.getElementById('wp-lightbox');
+        if (lb) lb.classList.remove('open');
+      }
     });
 
     notifyForm.addEventListener('submit', async (e) => {

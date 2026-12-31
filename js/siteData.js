@@ -538,20 +538,15 @@ window.FALSENOW_DATA = {
       {
         id: 'vault-wallpapers',
         badge: 'FREE DOWNLOAD · ZIP BUNDLE',
-        title: 'FalseNow 4K OLED Wallpaper Pack',
-        format: '4 Files · 3840×2160 Desktop + 1440×2560 OLED Mobile',
+        title: 'FalseNow Phone Wallpaper Collection',
+        format: '15 High-Res PNGs · 9:16 Portrait (756×1344)',
         image: 'assets/hero-horizon.jpg',
         description:
-          'Completely free, high-resolution pitch-black OLED frames from the @FalseNow universe—calibrated for desktop monitors and OLED phones.',
-        downloadUrl: 'downloads/FalseNow-4K-OLED-Wallpapers.zip',
-        downloadFilename: 'FalseNow-4K-OLED-Wallpapers.zip',
-        ctaLabel: 'Download Free 4K Pack (.zip)',
-        individualFiles: [
-          { label: 'Cosmic Horizon (4K Desktop)', url: 'downloads/FalseNow-Cosmic-Horizon-4K.jpg' },
-          { label: 'Icebound Banner (4K Ultrawide)', url: 'downloads/FalseNow-Icebound-Banner-4K.jpg' },
-          { label: 'Deep-Space Observatory (4K)', url: 'downloads/FalseNow-Observatory-4K.jpg' },
-          { label: 'Octavian & Vera (OLED Mobile)', url: 'downloads/FalseNow-Octavian-Vera-OLED-Phone.jpg' }
-        ]
+          'All 15 Octavian & Vera portrait wallpapers free in one bundle—OLED minimal line art, cosmic cyberpunk nights, snowfall, golden hour, and fine-art editions.',
+        downloadUrl: 'downloads/FalseNow-Phone-Wallpapers-Pack.zip',
+        downloadFilename: 'FalseNow-Phone-Wallpapers-Pack.zip',
+        ctaLabel: 'Download All 15 Phone Wallpapers (.zip)',
+        individualFiles: []
       },
       {
         id: 'vault-dossier',
@@ -567,6 +562,117 @@ window.FALSENOW_DATA = {
         individualFiles: []
       }
     ],
+    wallpapers: {
+      phones: [
+        {
+          id: 'wp-phone-01',
+          title: 'OLED Minimal Line Art',
+          resolution: '756×1344 · 9:16 PNG',
+          url: 'downloads/phones/FalseNow-Phone-01-OLED-Minimal-Line-Art.png',
+          filename: 'FalseNow-Phone-01-OLED-Minimal-Line-Art.png'
+        },
+        {
+          id: 'wp-phone-02',
+          title: 'Snowfall Lamplight',
+          resolution: '756×1344 · 9:16 PNG',
+          url: 'downloads/phones/FalseNow-Phone-02-Snowfall-Lamplight.png',
+          filename: 'FalseNow-Phone-02-Snowfall-Lamplight.png'
+        },
+        {
+          id: 'wp-phone-03',
+          title: 'Laser Vector Grid',
+          resolution: '756×1344 · 9:16 PNG',
+          url: 'downloads/phones/FalseNow-Phone-03-Laser-Vector-Grid.png',
+          filename: 'FalseNow-Phone-03-Laser-Vector-Grid.png'
+        },
+        {
+          id: 'wp-phone-04',
+          title: 'Violet Eclipse Ring',
+          resolution: '756×1344 · 9:16 PNG',
+          url: 'downloads/phones/FalseNow-Phone-04-Violet-Eclipse-Ring.png',
+          filename: 'FalseNow-Phone-04-Violet-Eclipse-Ring.png'
+        },
+        {
+          id: 'wp-phone-05',
+          title: 'Cyber Superbike Night',
+          resolution: '756×1344 · 9:16 PNG',
+          url: 'downloads/phones/FalseNow-Phone-05-Cyber-Superbike-Night.png',
+          filename: 'FalseNow-Phone-05-Cyber-Superbike-Night.png'
+        },
+        {
+          id: 'wp-phone-06',
+          title: 'Rain-Slick Alleyway',
+          resolution: '756×1344 · 9:16 PNG',
+          url: 'downloads/phones/FalseNow-Phone-06-Rain-Slick-Alleyway.png',
+          filename: 'FalseNow-Phone-06-Rain-Slick-Alleyway.png'
+        },
+        {
+          id: 'wp-phone-07',
+          title: 'Rain-Streaked Coupe',
+          resolution: '756×1344 · 9:16 PNG',
+          url: 'downloads/phones/FalseNow-Phone-07-Rain-Streaked-Coupe.png',
+          filename: 'FalseNow-Phone-07-Rain-Streaked-Coupe.png'
+        },
+        {
+          id: 'wp-phone-08',
+          title: 'Midnight Transit Platform',
+          resolution: '756×1344 · 9:16 PNG',
+          url: 'downloads/phones/FalseNow-Phone-08-Midnight-Transit-Platform.png',
+          filename: 'FalseNow-Phone-08-Midnight-Transit-Platform.png'
+        },
+        {
+          id: 'wp-phone-09',
+          title: 'Prismatic Light Leak',
+          resolution: '756×1344 · 9:16 PNG',
+          url: 'downloads/phones/FalseNow-Phone-09-Prismatic-Light-Leak.png',
+          filename: 'FalseNow-Phone-09-Prismatic-Light-Leak.png'
+        },
+        {
+          id: 'wp-phone-10',
+          title: 'Dune Silk Horizon',
+          resolution: '756×1344 · 9:16 PNG',
+          url: 'downloads/phones/FalseNow-Phone-10-Dune-Silk-Horizon.png',
+          filename: 'FalseNow-Phone-10-Dune-Silk-Horizon.png'
+        },
+        {
+          id: 'wp-phone-11',
+          title: 'Ancient Stone Cloister',
+          resolution: '756×1344 · 9:16 PNG',
+          url: 'downloads/phones/FalseNow-Phone-11-Ancient-Stone-Cloister.png',
+          filename: 'FalseNow-Phone-11-Ancient-Stone-Cloister.png'
+        },
+        {
+          id: 'wp-phone-12',
+          title: 'Golden Hour Overlook',
+          resolution: '756×1344 · 9:16 PNG',
+          url: 'downloads/phones/FalseNow-Phone-12-Golden-Hour-Overlook.png',
+          filename: 'FalseNow-Phone-12-Golden-Hour-Overlook.png'
+        },
+        {
+          id: 'wp-phone-13',
+          title: 'Limestone Atelier',
+          resolution: '756×1344 · 9:16 PNG',
+          url: 'downloads/phones/FalseNow-Phone-13-Limestone-Atelier.png',
+          filename: 'FalseNow-Phone-13-Limestone-Atelier.png'
+        },
+        {
+          id: 'wp-phone-14',
+          title: 'Forest & Ocean Exposure',
+          resolution: '756×1344 · 9:16 PNG',
+          url: 'downloads/phones/FalseNow-Phone-14-Forest-Ocean-Exposure.png',
+          filename: 'FalseNow-Phone-14-Forest-Ocean-Exposure.png'
+        },
+        {
+          id: 'wp-phone-15',
+          title: 'Cobalt & Tangerine Duotone',
+          resolution: '756×1344 · 9:16 PNG',
+          url: 'downloads/phones/FalseNow-Phone-15-Cobalt-Tangerine-Duotone.png',
+          filename: 'FalseNow-Phone-15-Cobalt-Tangerine-Duotone.png'
+        }
+      ],
+      // Add 16:9 / Ultrawide Desktop wallpapers here later
+      desktop: []
+    },
     supportNote: {
       title: 'Support @FalseNow Directly',
       description:
