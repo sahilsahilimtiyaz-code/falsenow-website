@@ -21,18 +21,18 @@ window.FALSENOW_DATA = {
     brandName: 'FalseNow',
     handle: '@FalseNow',
     domain: 'https://falsenow.com',
-    contactEmail: 'partners@falsenow.com',
+    contactEmail: 'sahilsahilimtiyaz@gmail.com',
     youtubeChannelUrl: 'https://www.youtube.com/@FalseNow',
     youtubeSubscribeUrl: 'https://www.youtube.com/@FalseNow?sub_confirmation=1',
 
-    // Email capture endpoint (Connect Kit, beehiiv, or MailerLite form action URL)
-    newsletterActionUrl: '',
-    newsletterProviderLabel: 'beehiiv / Kit Ready',
+    // Real Form-to-Email delivery via FormSubmit.co (sends directly to sahilsahilimtiyaz@gmail.com)
+    formSubmitEndpoint: 'https://formsubmit.co/ajax/sahilsahilimtiyaz@gmail.com',
+    formSubmitHtmlAction: 'https://formsubmit.co/sahilsahilimtiyaz@gmail.com',
 
-    // Sponsorship & Contact form endpoint (Connect Formspree or Web3Forms endpoint)
-    inquiryActionUrl: '',
+    // Real downloadable Dossier PDF
+    dossierDownloadUrl: 'downloads/FalseNow-Classified-Lore-Dossier.pdf',
 
-    // Google AdSense (Keep enabled: false until approved; only renders inside Episode Reader)
+    // Google AdSense (Only renders inside Episode Reader when enabled: true)
     adsense: {
       enabled: false,
       clientId: 'ca-pub-0000000000000000',
@@ -41,26 +41,20 @@ window.FALSENOW_DATA = {
   },
 
   // --------------------------------------------------------------------------
-  // 2. CHANNEL TELEMETRY & UPCOMING EPISODE COUNTDOWN
+  // 2. VERIFIED CHANNEL STATS & RELEASE SCHEDULE
   // --------------------------------------------------------------------------
   channelStats: {
     subscribers: '1.47K+',
     totalViews: '421K+',
     episodesPublished: 8,
-    cadence: 'New Episode Every 6 Days',
-    avgWatchRetention: '64%',
-    coreDemographic: '18–44 · STEM, Sci-Fi & Deep-Tech'
+    cadence: 'Every 6 Days'
   },
 
-  upcomingEpisode: {
-    code: 'EP. 09',
-    title: 'The Signal That Arrived Before the Big Bang',
-    category: 'Cosmology',
-    // ISO 8601 timestamp (Update to your next scheduled premiere date)
-    releaseAt: '2027-01-04T17:00:00Z',
+  releaseSchedule: {
+    cadenceLabel: 'New Episode Every 6 Days',
+    headline: 'Premiere alerts for upcoming @FalseNow episodes',
     tease:
-      'Octavian and Vera examine Roger Penrose’s Conformal Cyclic Cosmology—and what it means if Hawking points in the CMB carry structured syntax.',
-    notifyLeadMagnet: 'Get the Episode 09 premiere alert + free Lore Dossier'
+      'Subscribe to get an email alert when our next theoretical physics dialogue drops—plus the free Season 1 Lore & Physics Dossier PDF.'
   },
 
   // --------------------------------------------------------------------------
@@ -529,110 +523,95 @@ window.FALSENOW_DATA = {
   ],
 
   // --------------------------------------------------------------------------
-  // 5. THE VAULT (Owned Digital Products & Inner Circle Membership)
-  // Replace checkoutUrl with your live Gumroad / Lemon Squeezy product URLs.
+  // 5. THE VAULT (100% Free Real Downloads — Wallpapers & Classified Dossier)
   // --------------------------------------------------------------------------
   vault: {
-    products: [
+    freeDownloads: [
       {
         id: 'vault-wallpapers',
-        badge: 'DIGITAL DOWNLOAD',
-        title: 'FalseNow 4K OLED Wallpaper Collection',
-        price: '$9',
-        format: '18 Files · 4K Desktop + Mobile OLED',
+        badge: 'FREE DOWNLOAD · ZIP BUNDLE',
+        title: 'FalseNow 4K OLED Wallpaper Pack',
+        format: '4 Files · 3840×2160 Desktop + 1440×2560 OLED Mobile',
         image: 'assets/hero-horizon.jpg',
         description:
-          'Lossless, pitch-black OLED frames inspired by Season One—calibrated for true black pixels on iPhone, Android, and ultrawide studio monitors.',
-        checkoutUrl: 'https://www.youtube.com/@FalseNow',
-        ctaLabel: 'Get 4K Pack ($9)'
+          'Completely free, high-resolution pitch-black OLED frames from the @FalseNow universe—calibrated for desktop monitors and OLED phones.',
+        downloadUrl: 'downloads/FalseNow-4K-OLED-Wallpapers.zip',
+        downloadFilename: 'FalseNow-4K-OLED-Wallpapers.zip',
+        ctaLabel: 'Download Free 4K Pack (.zip)',
+        individualFiles: [
+          { label: 'Cosmic Horizon (4K Desktop)', url: 'downloads/FalseNow-Cosmic-Horizon-4K.jpg' },
+          { label: 'Icebound Banner (4K Ultrawide)', url: 'downloads/FalseNow-Icebound-Banner-4K.jpg' },
+          { label: 'Deep-Space Observatory (4K)', url: 'downloads/FalseNow-Observatory-4K.jpg' },
+          { label: 'Octavian & Vera (OLED Mobile)', url: 'downloads/FalseNow-Octavian-Vera-OLED-Phone.jpg' }
+        ]
       },
       {
         id: 'vault-dossier',
-        badge: 'FLAGSHIP EDITION',
-        title: 'The Complete Season 1 Lore & Physics Dossier (PDF)',
-        price: '$14',
-        format: '84-Page Illustrated Digital Book',
+        badge: 'FREE DOWNLOAD · PDF EDITION',
+        title: 'The Classified Season 1 Lore & Physics Dossier',
+        format: 'PDF Document · Octavian, Vera & Episodes 01–08',
         image: 'assets/vault-edition.jpg',
         description:
-          'Annotated episode scripts between Octavian and Vera, full peer-reviewed physics appendices, Minkowski diagrams, and unreleased worldbuilding notes.',
-        checkoutUrl: 'https://www.youtube.com/@FalseNow',
-        ctaLabel: 'Download Dossier ($14)'
-      },
-      {
-        id: 'vault-lut-pack',
-        badge: 'CREATOR TOOLS',
-        title: 'Obsidian Cinema LUTs & Deep-Space Soundscape Pack',
-        price: '$24',
-        format: '.CUBE LUTs + 24-bit WAV Sub-Drones',
-        image: 'assets/observatory-backdrop.jpg',
-        description:
-          'The exact cyan-obsidian color grading profiles and subtle sub-bass atmospheric stems used to score FalseNow sci-fi dialogues.',
-        checkoutUrl: 'https://www.youtube.com/@FalseNow',
-        ctaLabel: 'Get Creator Pack ($24)'
+          'A clean printable dossier summarizing the peer-reviewed physics concepts (Silurian Hypothesis, Andromeda Paradox, 4D Topology) and character lore behind Season One.',
+        downloadUrl: 'downloads/FalseNow-Classified-Lore-Dossier.pdf',
+        downloadFilename: 'FalseNow-Classified-Lore-Dossier.pdf',
+        ctaLabel: 'Download Free Dossier (.pdf)',
+        individualFiles: []
       }
     ],
-    membership: {
-      badge: 'INNER CIRCLE SUPPORT',
-      title: 'Join the FalseNow Signal Archive',
-      price: '$5 / month',
+    supportNote: {
+      title: 'Support @FalseNow Directly',
       description:
-        'Directly fund independent, ad-free theoretical physics storytelling while shaping Season Two.',
-      perks: [
-        '48-hour early access to every new @FalseNow episode before YouTube premiere',
-        'Vote on upcoming theoretical physics paradoxes & Season 2 story arcs',
-        'Your name or handle inscribed in the closing transmission credits',
-        'Full access to all new 4K OLED stills and monthly research notes'
-      ],
-      ctaLabel: 'Join Inner Circle',
-      membershipUrl: 'https://www.youtube.com/@FalseNow'
+        'Everything in The Vault is completely free. The best way to support new episodes every 6 days is subscribing on YouTube or partnering with the studio.',
+      subscribeLabel: 'Subscribe on YouTube (@FalseNow)',
+      partnerLabel: 'Sponsor an Episode'
     }
   },
 
   // --------------------------------------------------------------------------
-  // 6. STUDIO STACK (Affiliate Monetization)
-  // Every external link automatically uses rel="sponsored noopener noreferrer".
+  // 6. STUDIO STACK (Real Reading List & Tools Behind @FalseNow)
   // --------------------------------------------------------------------------
   studioStack: [
     {
-      category: 'Theoretical Physics Library',
+      category: 'Theoretical Physics Reading',
       name: 'The Emperor’s New Mind — Roger Penrose',
-      why: 'The source inspiration behind EP. 01’s Andromeda Paradox and non-computable consciousness debates.',
-      cta: 'View Book',
+      why: 'Explores the Andromeda Paradox and non-computable consciousness referenced in EP. 01.',
+      cta: 'Read About Book',
       url: 'https://en.wikipedia.org/wiki/The_Emperor%27s_New_Mind'
     },
     {
-      category: 'Theoretical Physics Library',
+      category: 'Theoretical Physics Reading',
       name: 'Flatland — Edwin A. Abbott',
-      why: 'Essential 1884 thought experiment behind EP. 08’s 4D cross-sectional geometry.',
-      cta: 'View Book',
+      why: 'The classic 1884 dimensional thought experiment behind EP. 08’s 4D cross-sections.',
+      cta: 'Read About Book',
       url: 'https://en.wikipedia.org/wiki/Flatland'
     },
     {
-      category: 'Audio & Narration Chain',
+      category: 'Theoretical Physics Reading',
+      name: 'The Silurian Hypothesis — Schmidt & Frank (2018)',
+      why: 'Peer-reviewed International Journal of Astrobiology paper behind EP. 06.',
+      cta: 'Read Paper Summary',
+      url: 'https://en.wikipedia.org/wiki/Silurian_hypothesis'
+    },
+    {
+      category: 'Audio & Narration',
       name: 'Shure SM7dB Dynamic Vocal Microphone',
-      why: 'Warm, room-rejecting cinema dialogue clarity for Octavian and Vera voice tracks.',
-      cta: 'Check Spec',
+      why: 'Clean, room-rejecting dynamic vocal capture for narrative sci-fi dialogue.',
+      cta: 'Official Specs',
       url: 'https://www.shure.com/en-US/products/microphones/sm7db'
     },
     {
       category: 'Color Grading & Post',
       name: 'DaVinci Resolve Studio',
-      why: 'Node-based halation, film grain, and OLED obsidian contrast curves across every episode.',
-      cta: 'Explore Resolve',
+      why: 'Used for OLED contrast grading, halation, and cinema sound mixing.',
+      cta: 'Official Site',
       url: 'https://www.blackmagicdesign.com/products/davinciresolve'
-    },
-    {
-      category: 'Visual Synthesis',
-      name: 'AI Cinema Frame & Motion Pipeline',
-      why: 'Bespoke character-consistent framing used to visualize relativistic horizons and prehistoric ruins.',
-      cta: 'Learn Workflow',
-      url: 'https://www.youtube.com/@FalseNow'
     },
     {
       category: '3D Cosmology Previz',
       name: 'Blender Open Source 3D Suite',
-      why: 'Used for 4D tesseract projections, orbital mechanics, and spatial camera blocking.',
-      cta: 'Get Blender',
+      why: 'Open-source 3D toolset for spatial geometry, planetary horizons, and camera blocking.',
+      cta: 'Official Site',
       url: 'https://www.blender.org/'
     }
   ],
@@ -649,44 +628,41 @@ window.FALSENOW_DATA = {
     ],
     audienceProfile: [
       'Scientifically curious creators, software engineers, physics enthusiasts, and sci-fi film fans.',
-      'High-intent long-form viewers engaging with 5–7 minute narrative dialogues from start to finish.',
+      'High-intent viewers watching 2–7 minute narrative dialogues exploring real peer-reviewed theories.',
       'Ideal brand fit: developer tools, AI platforms, cloud hosting, privacy/VPN, STEM education, hardware, and publishing.'
     ],
     packages: [
       {
         tier: 'TIER 01',
-        name: 'Site & Newsletter Feature',
-        price: 'Custom Quote',
+        name: 'Site & Dispatch Feature',
         featured: false,
-        summary: 'High-visibility brand placement across our owned audience channels.',
+        summary: 'Brand placement across our website dossiers and episode notification dispatches.',
         deliverables: [
-          'Dedicated sponsor spotlight inside the Transmission Dispatch email',
-          'Pinned companion banner inside our Episode Research Dossiers',
-          'Direct tracked UTM link & post-campaign click report'
+          'Sponsor mention inside the @FalseNow email dispatch',
+          'Dedicated companion mention inside Episode Research Dossiers',
+          'Direct UTM link tracking'
         ]
       },
       {
         tier: 'TIER 02 · RECOMMENDED',
         name: 'Mid-Roll Episode Integration',
-        price: 'Custom Quote',
         featured: true,
-        summary: '60-second bespoke integration woven seamlessly into a @FalseNow YouTube episode.',
+        summary: '45–60 second bespoke integration woven cleanly into a @FalseNow YouTube episode.',
         deliverables: [
-          'Custom-scripted 45–60s integration matched to the episode’s tone',
+          'Custom-scripted integration matched to the episode’s tone',
           'Pinned top comment + primary description link on YouTube',
-          'Permanent feature inside the episode’s companion dossier on this site'
+          'Companion feature inside the episode’s dossier page'
         ]
       },
       {
         tier: 'TIER 03',
         name: 'Dedicated Episode Partner',
-        price: 'Custom Quote',
         featured: false,
         summary: 'Full episode co-presentation for flagship AI, tech, or science launches.',
         deliverables: [
-          'Title-card “Presented by” placement + custom conceptual tie-in',
-          'YouTube integration + pinned comment + newsletter takeover',
-          '30-day exclusivity across the episode’s release cycle'
+          'Title-card “Presented by” placement + conceptual tie-in',
+          'YouTube integration + pinned comment + site feature',
+          'Category exclusivity across the episode’s release cycle'
         ]
       }
     ]
@@ -698,11 +674,11 @@ window.FALSENOW_DATA = {
   policies: {
     effectiveDate: 'December 31, 2026',
     aiAndAffiliateDisclosure:
-      'Creative & Monetization Disclosure: Visuals and characters on @FalseNow (including Octavian and Vera) are original AI-assisted cinematic creations crafted to bring peer-reviewed scientific theories and philosophical paradoxes to life. Some links in our Studio Stack are affiliate links (marked rel="sponsored"), meaning @FalseNow may earn a small commission at zero extra cost to you.',
+      'Creative Disclosure: Visuals and characters on @FalseNow (including Octavian and Vera) are original AI-assisted cinematic creations crafted to bring peer-reviewed scientific theories and philosophical paradoxes to life.',
     about: {
       title: 'About @FalseNow',
       paragraphs: [
-        'Launched in December 2026, @FalseNow is an independent sci-fi and theoretical physics storytelling studio dedicated to exploring the strangest questions in cosmology, higher-dimensional geometry, deep time, and consciousness.',
+        'Launched in December 2026, @FalseNow is an independent sci-fi and theoretical physics storytelling studio dedicated to exploring cosmology, higher-dimensional geometry, deep time, and consciousness.',
         'Rather than relying on dry textbook lectures or recycled stock footage, every episode stages a grounded, cinematic dialogue between Octavian—a curious human sceptic—and Vera—an enigmatic visitor from beyond our world.',
         'Within its first two weeks, @FalseNow generated over 421,000 views across eight original episodes, led by its flagship Silurian Hypothesis breakdown (“Humans Weren’t the First Civilization on Earth”). New episodes premiere every 6 days on YouTube.'
       ]
@@ -710,26 +686,27 @@ window.FALSENOW_DATA = {
     privacy: {
       title: 'Privacy Policy',
       paragraphs: [
-        'FalseNow (@FalseNow) respects your privacy. We collect only the information you voluntarily provide—such as your email address when subscribing to episode drop notifications or submitting a sponsorship inquiry.',
-        'Local browser storage (localStorage) may be used solely to remember your theme filter preferences or saved episodes on this device. We do not sell personal data to third parties.',
-        'When Google AdSense or embedded YouTube players are active, third-party vendors including Google may use cookies to serve ads or play video based on prior visits. You may opt out of personalized advertising via Google Ads Settings or your browser privacy controls.',
-        'For privacy inquiries or data deletion requests, contact partners@falsenow.com.'
+        'FalseNow (@FalseNow) respects your privacy. We collect only the information you voluntarily submit through our dossier signup, premiere alert, contact, or sponsorship forms.',
+        'Form submissions are forwarded directly to sahilsahilimtiyaz@gmail.com via FormSubmit.co solely to deliver requested resources or reply to your message. We never sell or rent personal data.',
+        'Clicking a YouTube Facade player loads YouTube’s official embed iframe, which is subject to Google/YouTube’s privacy and cookie policies. If Google AdSense is enabled in Research Dossiers, standard advertising cookies may apply.',
+        'For privacy inquiries or data removal requests, email sahilsahilimtiyaz@gmail.com.'
       ]
     },
     terms: {
       title: 'Terms of Service',
       paragraphs: [
         'All original scripts, lore dossiers, character depictions (Octavian and Vera), visual compositions, and brand assets published on this website are the intellectual property of FalseNow (@FalseNow).',
-        'Scientific discussions reference published theoretical physics literature for educational and entertainment purposes. Digital downloads purchased via The Vault are licensed for personal, non-commercial use unless explicitly stated otherwise in the creator license.',
-        'We reserve the right to update episode schedules, pricing, and site policies at any time.'
+        'Scientific discussions reference published theoretical physics literature for educational and entertainment purposes. Free wallpapers and PDF dossiers in The Vault are provided for personal, non-commercial use.',
+        'We reserve the right to update episode schedules and site policies at any time.'
       ]
     },
     cookies: {
       title: 'Cookie Policy',
       paragraphs: [
-        'This website prioritizes zero-bloat performance and minimal tracking. Core browsing works without intrusive tracking scripts.',
-        'Essential browser storage may retain your saved episode bookmarks locally. Clicking a YouTube Facade player loads YouTube’s official embed iframe, which is subject to Google/YouTube’s cookie policies. When Google AdSense is enabled within Research Dossier articles, standard advertising cookies may be used in accordance with regional consent requirements.'
+        'This website prioritizes zero-bloat performance and does not run invasive analytics or tracking cookies by default.',
+        'Clicking a YouTube Facade player loads YouTube’s official embed iframe, which operates under Google/YouTube’s cookie policy. When Google AdSense is active within Research Dossier articles, third-party advertising cookies may be used in accordance with regional consent requirements.'
       ]
     }
   }
 };
+

@@ -1,7 +1,7 @@
 /**
  * ============================================================================
- * FalseNow (@FalseNow) — Main Router, YouTube Facade & SaaS Motion Engine
- * Zero bloated libraries. Pure GPU-accelerated animations.
+ * FalseNow (@FalseNow) — Main Router, YouTube Facade & Real Form Delivery
+ * Zero fake activity. Zero bloated libraries. Pure GPU-accelerated motion.
  * ============================================================================
  */
 
@@ -14,7 +14,6 @@
   let codexFilter = 'All';
   let codexSearch = '';
   let toastTimer = null;
-  let countdownTimer = null;
   let revealObserver = null;
 
   function esc(str) {
@@ -39,16 +38,43 @@
     el.textContent = msg;
     el.classList.add('visible');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('visible'), 3000);
+    toastTimer = setTimeout(() => el.classList.remove('visible'), 3600);
+  }
+
+  // --------------------------------------------------------------------------
+  // Real Email Delivery to sahilsahilimtiyaz@gmail.com via FormSubmit.co
+  // --------------------------------------------------------------------------
+  async function sendToOwnerEmail(payload) {
+    const endpoint = D().config.formSubmitEndpoint;
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify({
+        _template: 'table',
+        _captcha: 'false',
+        _honey: '',
+        source_page: window.location.hash || '#home',
+        ...payload
+      })
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const data = await res.json().catch(() => ({}));
+    if (data.success === 'false' || data.success === false) {
+      throw new Error(data.message || 'Submission rejected');
+    }
+    return data;
   }
 
   // --------------------------------------------------------------------------
   // SaaS Motion Engine: Scroll Reveals, Cursor Spotlights & Progress Bar
   // --------------------------------------------------------------------------
   function initReveals(root) {
-    if (revealObserver) {
-      revealObserver.disconnect();
-    }
+    if (revealObserver) revealObserver.disconnect();
     const items = root.querySelectorAll('[data-reveal]');
     if (!items.length) return;
 
@@ -112,7 +138,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // YouTube Facade Player (Loads iframe ONLY on click for 90+ Mobile Speed)
+  // YouTube Facade Player (Loads iframe ONLY on click)
   // --------------------------------------------------------------------------
   function renderFacadeMarkup(ep) {
     return `
@@ -166,27 +192,34 @@
   }
 
   // --------------------------------------------------------------------------
-  // Newsletter & Inquiry Forms (Kit / beehiiv / Formspree Ready)
+  // Real Email Capture & Dossier Delivery Block
   // --------------------------------------------------------------------------
   function renderCaptureSection() {
+    const dossierUrl = D().config.dossierDownloadUrl;
     return `
       <section class="section-block">
         <div class="container">
           <div class="glass-panel capture-shell" data-reveal>
             <div>
-              <span class="meta-label amber">Transmissions Dispatch</span>
-              <h2 class="section-title">Join the private mailing list</h2>
+              <span class="meta-label amber">Transmissions Dispatch · Free PDF</span>
+              <h2 class="section-title">Get the Classified Lore &amp; Physics Dossier</h2>
               <p class="section-desc">
-                Receive <strong>The Classified FalseNow Lore &amp; Physics Dossier</strong> on signup, plus premiere alerts every 6 days when Octavian and Vera release a new episode.
+                Enter your email to get premiere alerts every 6 days when Octavian and Vera release a new episode—and unlock the Season 1 PDF Dossier immediately.
               </p>
             </div>
             <div>
-              <form class="capture-form js-newsletter-form">
-                <input type="email" required placeholder="you@domain.com" class="input-dark" aria-label="Email address" />
-                <button type="submit" class="btn btn-amber btn-lg btn-shimmer">Get the Dossier</button>
+              <form action="${esc(D().config.formSubmitHtmlAction)}" method="POST" class="capture-form js-newsletter-form">
+                <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+                <input type="email" name="email" required placeholder="you@domain.com" class="input-dark" aria-label="Email address" />
+                <button type="submit" class="btn btn-amber btn-lg btn-shimmer">Send &amp; Unlock PDF</button>
               </form>
+              <div class="js-dossier-unlocked" style="display:none;margin-top:1rem;">
+                <a href="${esc(dossierUrl)}" download="FalseNow-Classified-Lore-Dossier.pdf" class="btn btn-frost btn-sm">
+                  Download Classified Dossier (.pdf) ↓
+                </a>
+              </div>
               <p style="font-size:0.8rem;color:var(--ink-muted);margin:0.75rem 0 0;">
-                No spam. Unsubscribe anytime.
+                Delivered directly via @FalseNow. Zero spam.
               </p>
             </div>
           </div>
@@ -196,52 +229,72 @@
   }
 
   function bindForms(root) {
-    const cfg = D().config;
+    const contactEmail = D().config.contactEmail;
+
     root.querySelectorAll('.js-newsletter-form').forEach((form) => {
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const email = form.querySelector('input[type="email"]').value.trim();
+        const emailInput = form.querySelector('input[type="email"]');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const email = emailInput ? emailInput.value.trim() : '';
         if (!email) return;
 
-        if (cfg.newsletterActionUrl) {
-          try {
-            await fetch(cfg.newsletterActionUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-              body: JSON.stringify({ email })
-            });
-          } catch (err) {
-            // Fall back cleanly
-          }
+        const originalLabel = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+
+        try {
+          await sendToOwnerEmail({
+            _subject: `New @FalseNow Dossier Subscriber: ${email}`,
+            form_type: 'Dossier & Premiere Dispatch Signup',
+            subscriber_email: email
+          });
+          form.reset();
+          const unlockBox = form.parentElement.querySelector('.js-dossier-unlocked');
+          if (unlockBox) unlockBox.style.display = 'block';
+          showToast('Subscribed! Your free PDF Dossier download is unlocked below.');
+        } catch (err) {
+          showToast(`Unable to reach form server right now. Email ${contactEmail} directly.`);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalLabel;
         }
-        form.reset();
-        showToast(`Subscribed ${email} — Dossier link queued for your inbox.`);
       });
     });
 
     root.querySelectorAll('.js-inquiry-form').forEach((form) => {
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        const submitBtn = form.querySelector('button[type="submit"]');
         const fd = new FormData(form);
-        if (cfg.inquiryActionUrl) {
-          try {
-            await fetch(cfg.inquiryActionUrl, {
-              method: 'POST',
-              headers: { Accept: 'application/json' },
-              body: fd
-            });
-          } catch (err) {
-            // Continue gracefully
-          }
+        const payload = {
+          _subject: `New @FalseNow Inquiry from ${fd.get('company') || fd.get('name') || fd.get('email')}`,
+          form_type: fd.get('package') ? 'Sponsor / Partnership Inquiry' : 'Studio Contact Message'
+        };
+        fd.forEach((v, k) => {
+          if (k !== '_honey') payload[k] = String(v);
+        });
+
+        const originalLabel = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+
+        try {
+          await sendToOwnerEmail(payload);
+          form.reset();
+          showToast(`Sent directly to ${contactEmail}. Expect a reply within 48 hours.`);
+        } catch (err) {
+          showToast(`Could not send automatically. Please email ${contactEmail} directly.`);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalLabel;
         }
-        form.reset();
-        showToast('Inquiry transmitted to @FalseNow Studio. Expect a reply within 48 hours.');
       });
     });
   }
 
   // --------------------------------------------------------------------------
-  // Borderless Cinema Episode Item (Staggered Reveal + Zero Chopped Text)
+  // Borderless Cinema Episode Item
   // --------------------------------------------------------------------------
   function filmItemHTML(ep, idx = 0) {
     return `
@@ -269,29 +322,6 @@
     `;
   }
 
-  function startUpcomingCountdown() {
-    clearInterval(countdownTimer);
-    const el = document.getElementById('upcoming-countdown');
-    if (!el) return;
-    const target = D().upcomingEpisode.releaseAt;
-    function tick() {
-      const node = document.getElementById('upcoming-countdown');
-      if (!node) return;
-      const diff = new Date(target).getTime() - Date.now();
-      if (isNaN(diff) || diff <= 0) {
-        node.textContent = 'Premiering now';
-        return;
-      }
-      const d = Math.floor(diff / 86400000);
-      const h = Math.floor((diff % 86400000) / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      node.textContent = `${String(d).padStart(2, '0')}d : ${String(h).padStart(2, '0')}h : ${String(m).padStart(2, '0')}m : ${String(s).padStart(2, '0')}s`;
-    }
-    tick();
-    countdownTimer = setInterval(tick, 1000);
-  }
-
   // --------------------------------------------------------------------------
   // VIEW 1: HOME
   // --------------------------------------------------------------------------
@@ -300,12 +330,12 @@
     const featured = data.episodes.find((e) => e.featured) || data.episodes[0];
     const recentFour = data.episodes.slice(0, 4);
     const chars = data.codex.filter((c) => c.type === 'Character');
-    const up = data.upcomingEpisode;
+    const rel = data.releaseSchedule;
 
     window.FALSENOW_SEO.update({
       title: `${data.config.brandName} (${data.config.handle}) — Official Sci-Fi & Theoretical Physics Studio`,
       description:
-        'Official studio hub of @FalseNow. Watch cinematic sci-fi dialogues between Octavian and Vera, read long-form physics dossiers, and explore the Universe Codex.'
+        'Official studio hub of @FalseNow. Watch cinematic sci-fi dialogues between Octavian and Vera, read long-form physics dossiers, and download free 4K OLED wallpapers.'
     });
 
     stage().innerHTML = `
@@ -349,8 +379,8 @@
                     <div class="stat-label">Subscribers</div>
                   </div>
                   <div>
-                    <div class="stat-value">Every 6 days</div>
-                    <div class="stat-label">New episode cadence</div>
+                    <div class="stat-value">${esc(data.channelStats.cadence)}</div>
+                    <div class="stat-label">Release cadence</div>
                   </div>
                 </div>
               </div>
@@ -359,7 +389,7 @@
                 ${renderFacadeMarkup(featured)}
                 <div class="facade-caption">
                   <div>
-                    <span class="meta-label frost">${esc(featured.code)} · Latest Premiere · ${esc(featured.viewsLabel)}</span>
+                    <span class="meta-label frost">${esc(featured.code)} · Latest Episode · ${esc(featured.viewsLabel)}</span>
                     <h2>${esc(featured.title)}</h2>
                   </div>
                   <a href="#episode/${esc(featured.id)}" class="text-link">Dossier →</a>
@@ -369,16 +399,15 @@
           </div>
         </section>
 
-        <!-- UPCOMING TRANSMISSION STRIP -->
-        <section class="upcoming-strip" aria-label="Upcoming Premiere">
+        <!-- RELEASE CADENCE & PREMIERE ALERT STRIP -->
+        <section class="upcoming-strip" aria-label="Release Schedule">
           <div class="container upcoming-inner">
             <div class="upcoming-copy">
-              <span class="meta-label frost">Next Premiere · ${esc(up.code)}</span>
-              <span class="upcoming-title-line">${esc(up.title)}</span>
-              <span class="upcoming-sub">${esc(up.tease)}</span>
+              <span class="meta-label frost">${esc(rel.cadenceLabel)}</span>
+              <span class="upcoming-title-line">${esc(rel.headline)}</span>
+              <span class="upcoming-sub">${esc(rel.tease)}</span>
             </div>
             <div class="upcoming-right">
-              <span id="upcoming-countdown" class="countdown-pill">04d : 04h : 00m : 00s</span>
               <button id="home-notify-btn" type="button" class="btn btn-frost btn-sm">
                 Notify Me on Drop
               </button>
@@ -393,7 +422,7 @@
               <div>
                 <span class="meta-label">Filmography</span>
                 <h2 class="section-title">Latest episodes &amp; dossiers</h2>
-                <p class="section-desc">Each episode pairs a YouTube cinema dialogue with a long-form scientific research essay.</p>
+                <p class="section-desc">Each episode pairs a YouTube cinema dialogue with a companion scientific research essay.</p>
               </div>
               <a href="#episodes" class="text-link">Browse all ${data.episodes.length} episodes →</a>
             </div>
@@ -441,24 +470,24 @@
 
         ${renderCaptureSection()}
 
-        <!-- MONETIZATION ECOSYSTEM STRIP -->
+        <!-- STUDIO RESOURCES STRIP -->
         <section class="section-block" style="border-bottom:0;">
           <div class="container">
             <div class="grid-3">
               <article class="glass-panel" data-reveal style="padding:1.85rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem;--stagger:0;">
                 <div>
-                  <span class="meta-label amber">The Vault</span>
-                  <h3 style="font-size:1.25rem;font-weight:600;margin:0.45rem 0 0.6rem;">Digital editions &amp; wallpapers</h3>
-                  <p style="color:var(--ink-silver);font-size:0.92rem;line-height:1.65;margin:0;">Calibrated 4K OLED artwork, the Season 1 Lore PDF, and deep-space soundscapes.</p>
+                  <span class="meta-label amber">The Vault · Free</span>
+                  <h3 style="font-size:1.25rem;font-weight:600;margin:0.45rem 0 0.6rem;">Free 4K OLED Wallpapers &amp; PDF</h3>
+                  <p style="color:var(--ink-silver);font-size:0.92rem;line-height:1.65;margin:0;">Download crisp 4K desktop and mobile OLED wallpapers plus the Season 1 Lore Dossier free.</p>
                 </div>
-                <a href="#vault" class="text-link">Browse The Vault →</a>
+                <a href="#vault" class="text-link">Download Free in Vault →</a>
               </article>
 
               <article class="glass-panel" data-reveal style="padding:1.85rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem;--stagger:1;">
                 <div>
                   <span class="meta-label frost">Studio Stack</span>
-                  <h3 style="font-size:1.25rem;font-weight:600;margin:0.45rem 0 0.6rem;">Gear, books &amp; cinema tools</h3>
-                  <p style="color:var(--ink-silver);font-size:0.92rem;line-height:1.65;margin:0;">The microphones, grading pipelines, and physics books powering @FalseNow.</p>
+                  <h3 style="font-size:1.25rem;font-weight:600;margin:0.45rem 0 0.6rem;">Reading list &amp; production tools</h3>
+                  <p style="color:var(--ink-silver);font-size:0.92rem;line-height:1.65;margin:0;">The physics books, microphones, and post-production software behind @FalseNow.</p>
                 </div>
                 <a href="#stack" class="text-link">Explore Studio Stack →</a>
               </article>
@@ -467,7 +496,7 @@
                 <div>
                   <span class="meta-label amber">Partnerships</span>
                   <h3 style="font-size:1.25rem;font-weight:600;margin:0.45rem 0 0.6rem;">Sponsor @FalseNow</h3>
-                  <p style="color:var(--ink-silver);font-size:0.92rem;line-height:1.65;margin:0;">Connect with 421K+ STEM, AI, and sci-fi viewers through bespoke integrations.</p>
+                  <p style="color:var(--ink-silver);font-size:0.92rem;line-height:1.65;margin:0;">Reach 421K+ STEM, AI, and sci-fi viewers through bespoke YouTube integrations.</p>
                 </div>
                 <a href="#partners" class="text-link">View Media Kit →</a>
               </article>
@@ -477,7 +506,6 @@
       </div>
     `;
 
-    startUpcomingCountdown();
     const notifyBtn = document.getElementById('home-notify-btn');
     if (notifyBtn) {
       notifyBtn.addEventListener('click', () => {
@@ -592,7 +620,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // VIEW 3: EPISODE READER
+  // VIEW 3: EPISODE READER (AdSense slot renders ONLY when enabled: true)
   // --------------------------------------------------------------------------
   function renderEpisodeReader(id) {
     const data = D();
@@ -609,16 +637,14 @@
     });
 
     const sections = ep.article.sections || [];
-    const adSlotHTML = `
+    const adSlotHTML = data.config.adsense.enabled
+      ? `
       <aside class="adsense-article-slot" aria-label="Advertisement">
         <span class="adsense-label">Advertisement</span>
-        ${
-          data.config.adsense.enabled
-            ? `<ins class="adsbygoogle" style="display:block;text-align:center;" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="${esc(data.config.adsense.clientId)}" data-ad-slot="${esc(data.config.adsense.articleSlotId)}"></ins>`
-            : `<p style="margin:0;font-size:0.84rem;color:var(--ink-muted);">In-article AdSense slot ready (activates when <code>adsense.enabled = true</code> in <code>siteData.js</code>).</p>`
-        }
+        <ins class="adsbygoogle" style="display:block;text-align:center;" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="${esc(data.config.adsense.clientId)}" data-ad-slot="${esc(data.config.adsense.articleSlotId)}"></ins>
       </aside>
-    `;
+    `
+      : '';
 
     const renderedSections = sections
       .map((sec, sIdx) => {
@@ -694,7 +720,7 @@
                   <span class="meta-label frost">Watch on YouTube</span>
                   <h3 style="font-size:1.08rem;font-weight:600;margin:0.35rem 0 0.55rem;">Join the discussion</h3>
                   <p style="font-size:0.88rem;line-height:1.6;color:var(--ink-silver);margin:0 0 1.15rem;">
-                    Watch the full premiere in 4K and share your own physics theories in the comments.
+                    Watch the full episode on YouTube and share your thoughts in the comments.
                   </p>
                   <a
                     href="https://www.youtube.com/watch?v=${esc(ep.id)}"
@@ -842,15 +868,15 @@
   }
 
   // --------------------------------------------------------------------------
-  // VIEW 5: THE VAULT
+  // VIEW 5: THE VAULT (100% Free Real Downloads — Zero Fake Checkouts)
   // --------------------------------------------------------------------------
   function renderVault() {
     const data = D();
-    const { products, membership } = data.vault;
+    const { freeDownloads, supportNote } = data.vault;
 
     window.FALSENOW_SEO.update({
-      title: `The Vault — Digital Editions & Inner Circle | ${data.config.handle}`,
-      description: 'Download 4K OLED FalseNow wallpaper packs, the Season 1 Lore & Physics Dossier PDF, and cinema LUT/sound packs.'
+      title: `The Vault — Free 4K OLED Wallpapers & PDF Dossier | ${data.config.handle}`,
+      description: 'Download free 4K OLED FalseNow desktop and mobile wallpapers plus the Classified Season 1 Lore & Physics Dossier PDF.'
     });
 
     stage().innerHTML = `
@@ -859,30 +885,46 @@
           <div class="container">
             <div class="section-head">
               <div>
-                <span class="meta-label amber">Digital Editions</span>
+                <span class="meta-label amber">Free Studio Releases</span>
                 <h1 class="section-title">The FalseNow Vault</h1>
-                <p class="section-desc">Calibrated 4K OLED packs, annotated Season One scripts, and direct creator support.</p>
+                <p class="section-desc">Completely free 4K OLED wallpapers and the Season One Lore &amp; Physics Dossier PDF—no paywalls or fake gates.</p>
               </div>
             </div>
 
-            <div class="grid-3" style="margin-bottom:3.5rem;">
-              ${products
+            <div class="grid-2" style="margin-bottom:3.25rem;">
+              ${freeDownloads
                 .map(
-                  (p, idx) => `
-                <article class="vault-card" data-reveal style="--stagger:${idx};">
+                  (item, idx) => `
+                <article class="vault-card glass-panel" data-reveal style="padding:1.5rem;--stagger:${idx};">
                   <div class="vault-media">
-                    <img src="${esc(p.image)}" alt="${esc(p.title)}" />
+                    <img src="${esc(item.image)}" alt="${esc(item.title)}" />
                   </div>
                   <div class="vault-header-row">
-                    <h2 class="vault-title">${esc(p.title)}</h2>
-                    <span class="vault-price">${esc(p.price)}</span>
+                    <h2 class="vault-title">${esc(item.title)}</h2>
+                    <span class="vault-price">FREE</span>
                   </div>
-                  <p class="meta-label">${esc(p.format)}</p>
-                  <p class="vault-desc">${esc(p.description)}</p>
-                  <div style="padding-top:0.25rem;">
-                    <a href="${esc(p.checkoutUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-amber btn-shimmer" style="width:100%;">
-                      ${esc(p.ctaLabel)}
+                  <p class="meta-label">${esc(item.format)}</p>
+                  <p class="vault-desc">${esc(item.description)}</p>
+                  <div style="display:flex;flex-direction:column;gap:0.75rem;padding-top:0.25rem;">
+                    <a href="${esc(item.downloadUrl)}" download="${esc(item.downloadFilename)}" class="btn btn-amber btn-shimmer" style="width:100%;">
+                      ${esc(item.ctaLabel)}
                     </a>
+                    ${
+                      item.individualFiles.length
+                        ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.5rem;">
+                            ${item.individualFiles
+                              .map(
+                                (f) => `
+                              <a href="${esc(f.url)}" download class="btn btn-glass btn-sm" style="justify-content:space-between;">
+                                <span>${esc(f.label)}</span>
+                                <span>↓</span>
+                              </a>
+                            `
+                              )
+                              .join('')}
+                          </div>`
+                        : ''
+                    }
                   </div>
                 </article>
               `
@@ -891,36 +933,38 @@
             </div>
 
             <div class="glass-panel tier-card featured" data-reveal>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2rem;align-items:center;">
-                <div>
-                  <span class="meta-label amber">Inner Circle Membership</span>
-                  <h2 style="font-size:1.65rem;font-weight:700;line-height:1.25;margin:0.45rem 0;">${esc(membership.title)}</h2>
-                  <p class="vault-price" style="font-size:1.15rem;margin:0 0 0.75rem;">${esc(membership.price)}</p>
-                  <p style="color:var(--ink-silver);font-size:0.95rem;line-height:1.65;margin:0 0 1.4rem;">${esc(membership.description)}</p>
-                  <a href="${esc(membership.membershipUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-amber btn-lg btn-shimmer">
-                    ${esc(membership.ctaLabel)} →
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1.5rem;">
+                <div style="max-width:56ch;">
+                  <span class="meta-label frost">Enjoying the pack?</span>
+                  <h2 style="font-size:1.45rem;font-weight:700;line-height:1.25;margin:0.35rem 0 0.5rem;">${esc(supportNote.title)}</h2>
+                  <p style="color:var(--ink-silver);font-size:0.95rem;line-height:1.65;margin:0;">${esc(supportNote.description)}</p>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+                  <a href="${esc(data.config.youtubeSubscribeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-amber btn-shimmer">
+                    ${esc(supportNote.subscribeLabel)}
+                  </a>
+                  <a href="#partners" class="btn btn-glass">
+                    ${esc(supportNote.partnerLabel)}
                   </a>
                 </div>
-                <ul class="tier-list">
-                  ${membership.perks.map((perk) => `<li>${esc(perk)}</li>`).join('')}
-                </ul>
               </div>
             </div>
           </div>
         </section>
+        ${renderCaptureSection()}
       </div>
     `;
   }
 
   // --------------------------------------------------------------------------
-  // VIEW 6: STUDIO STACK
+  // VIEW 6: STUDIO STACK (Real Tools & Reading List)
   // --------------------------------------------------------------------------
   function renderStack() {
     const data = D();
 
     window.FALSENOW_SEO.update({
-      title: `Studio Stack — Gear, AI Cinema Tools & Physics Books | ${data.config.handle}`,
-      description: 'The microphones, color grading tools, AI workflows, and theoretical physics books behind @FalseNow.'
+      title: `Studio Stack — Reading List & Production Tools | ${data.config.handle}`,
+      description: 'The theoretical physics books, microphones, and post-production software behind @FalseNow.'
     });
 
     stage().innerHTML = `
@@ -929,14 +973,10 @@
           <div class="container">
             <div class="section-head">
               <div>
-                <span class="meta-label frost">Production Stack</span>
+                <span class="meta-label frost">References &amp; Tools</span>
                 <h1 class="section-title">Studio Stack</h1>
-                <p class="section-desc">Hardware, software pipelines, and theoretical physics reading behind @FalseNow.</p>
+                <p class="section-desc">Peer-reviewed reading, books, and production tools behind @FalseNow episodes.</p>
               </div>
-            </div>
-
-            <div class="disclosure-banner">
-              <strong>Affiliate &amp; Sponsorship Disclosure:</strong> Links on this page may include affiliate tracking (marked <code>rel="sponsored"</code>). Purchasing a book, tool, or microphone through these links supports @FalseNow at zero extra cost to you.
             </div>
 
             <div class="grid-3">
@@ -949,7 +989,7 @@
                     <h2 style="font-size:1.18rem;font-weight:600;line-height:1.35;margin:0.45rem 0 0.65rem;">${esc(item.name)}</h2>
                     <p style="font-size:0.92rem;line-height:1.62;color:var(--ink-silver);margin:0;">${esc(item.why)}</p>
                   </div>
-                  <a href="${esc(item.url)}" target="_blank" rel="sponsored noopener noreferrer" class="btn btn-glass" style="width:100%;">
+                  <a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-glass" style="width:100%;">
                     ${esc(item.cta)} ↗
                   </a>
                 </article>
@@ -1035,15 +1075,16 @@
               <span class="meta-label amber">Direct Booking</span>
               <h2 style="font-size:1.55rem;font-weight:700;margin:0.4rem 0 0.55rem;">Sponsorship inquiry</h2>
               <p style="color:var(--ink-silver);font-size:0.94rem;margin:0 0 1.5rem;">
-                Share your campaign window and goals—or email <a href="mailto:${esc(data.config.contactEmail)}" style="color:var(--frost);text-decoration:underline;">${esc(data.config.contactEmail)}</a> directly.
+                Submissions go straight to <a href="mailto:${esc(data.config.contactEmail)}" style="color:var(--frost);text-decoration:underline;">${esc(data.config.contactEmail)}</a>.
               </p>
-              <form class="js-inquiry-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
+              <form action="${esc(data.config.formSubmitHtmlAction)}" method="POST" class="js-inquiry-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
+                <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
                 <input name="company" type="text" required placeholder="Company or brand name" class="input-dark" aria-label="Company Name" />
                 <input name="email" type="email" required placeholder="Work email" class="input-dark" aria-label="Work Email" />
                 <select name="package" class="input-dark" aria-label="Sponsorship Tier">
                   <option value="Mid-Roll Integration">Mid-Roll Episode Integration</option>
                   <option value="Dedicated Episode Partner">Dedicated Episode Partner</option>
-                  <option value="Site & Newsletter Feature">Site &amp; Newsletter Feature</option>
+                  <option value="Site & Dispatch Feature">Site &amp; Dispatch Feature</option>
                 </select>
                 <textarea name="message" rows="3" required placeholder="Target launch dates, product link, and campaign objectives..." class="input-dark" style="grid-column:1/-1;" aria-label="Campaign details"></textarea>
                 <div style="grid-column:1/-1;">
@@ -1068,7 +1109,7 @@
       ? {
           title: 'Contact @FalseNow',
           paragraphs: [
-            `For sponsorships, licensing, press, or viewer questions, reach the studio directly at ${data.config.contactEmail} or submit the message form below.`
+            `For sponsorships, licensing, press, or viewer questions, reach the studio directly at ${data.config.contactEmail} or submit the form below.`
           ]
         }
       : policies[key] || policies.about;
@@ -1091,7 +1132,8 @@
               ${
                 isContact
                   ? `
-                <form class="js-inquiry-form" style="display:flex;flex-direction:column;gap:0.9rem;margin-top:1.75rem;">
+                <form action="${esc(data.config.formSubmitHtmlAction)}" method="POST" class="js-inquiry-form" style="display:flex;flex-direction:column;gap:0.9rem;margin-top:1.75rem;">
+                  <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
                   <input name="name" type="text" required placeholder="Your name" class="input-dark" aria-label="Your Name" />
                   <input name="email" type="email" required placeholder="Your email" class="input-dark" aria-label="Your Email" />
                   <textarea name="message" rows="4" required placeholder="Your message for @FalseNow..." class="input-dark" aria-label="Your Message"></textarea>
@@ -1170,12 +1212,30 @@
       if (e.key === 'Escape') modal.classList.remove('open');
     });
 
-    notifyForm.addEventListener('submit', (e) => {
+    notifyForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = notifyForm.querySelector('input[type="email"]').value.trim();
-      modal.classList.remove('open');
-      notifyForm.reset();
-      showToast(`Drop alert active for ${email} (${data.upcomingEpisode.code}).`);
+      const btn = notifyForm.querySelector('button[type="submit"]');
+      if (!email) return;
+
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      try {
+        await sendToOwnerEmail({
+          _subject: `New @FalseNow Premiere Alert Subscriber: ${email}`,
+          form_type: 'Premiere Drop Alert',
+          subscriber_email: email
+        });
+        modal.classList.remove('open');
+        notifyForm.reset();
+        showToast(`Premiere alert registered for ${email}.`);
+      } catch (err) {
+        showToast(`Could not register right now. Email ${data.config.contactEmail} directly.`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
     });
   }
 
