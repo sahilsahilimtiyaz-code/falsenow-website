@@ -20,7 +20,7 @@ window.FALSENOW_DATA = {
   config: {
     brandName: 'FalseNow',
     handle: '@FalseNow',
-    domain: 'https://falsenow.com',
+    domain: 'https://sahilsahilimtiyaz-code.github.io/falsenow-website',
     contactEmail: 'sahilsahilimtiyaz@gmail.com',
     youtubeChannelUrl: 'https://www.youtube.com/@FalseNow',
     youtubeSubscribeUrl: 'https://www.youtube.com/@FalseNow?sub_confirmation=1',

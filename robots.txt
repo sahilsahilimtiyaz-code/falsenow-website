@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://falsenow.com/sitemap.xml
+Sitemap: https://sahilsahilimtiyaz-code.github.io/falsenow-website/sitemap.xml

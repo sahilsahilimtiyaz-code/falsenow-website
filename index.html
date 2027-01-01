@@ -4,59 +4,39 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FalseNow (@FalseNow) — Sci-Fi &amp; Theoretical Physics Studio</title>
-  <meta
-    name="description"
-    content="Official studio hub of @FalseNow. Original sci-fi dialogues between Octavian and Vera exploring theoretical physics, cosmology, and consciousness."
-  />
+  <meta name="description" content="Official studio hub of @FalseNow. Original sci-fi dialogues between Octavian and Vera exploring theoretical physics, cosmology, and consciousness." />
 
-  <!-- OpenGraph & Twitter Social Cards -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="FalseNow (@FalseNow)" />
   <meta property="og:title" content="FalseNow (@FalseNow) — Sci-Fi &amp; Theoretical Physics Studio" />
-  <meta
-    property="og:description"
-    content="Original cinematic sci-fi dialogues exploring theoretical physics, higher dimensions, deep time, and consciousness."
-  />
-  <meta property="og:image" content="assets/falsenow-banner.png" />
+  <meta property="og:description" content="Original cinematic sci-fi dialogues exploring theoretical physics, higher dimensions, deep time, and consciousness." />
+  <meta property="og:image" content="https://sahilsahilimtiyaz-code.github.io/falsenow-website/assets/falsenow-banner.png" />
+  <meta property="og:url" content="https://sahilsahilimtiyaz-code.github.io/falsenow-website/" />
+  <link rel="canonical" href="https://sahilsahilimtiyaz-code.github.io/falsenow-website/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="FalseNow (@FalseNow) — Sci-Fi &amp; Theoretical Physics Studio" />
-  <meta
-    name="twitter:description"
-    content="Watch @FalseNow episodes, read long-form physics dossiers, and explore the Octavian & Vera Universe Codex."
-  />
-  <meta name="twitter:image" content="assets/falsenow-banner.png" />
-  <meta name="theme-color" content="#030305" />
-
+  <meta name="twitter:description" content="Watch @FalseNow episodes, read long-form physics dossiers, and explore the Octavian &amp; Vera Universe Codex." />
+  <meta name="twitter:image" content="https://sahilsahilimtiyaz-code.github.io/falsenow-website/assets/falsenow-banner.png" />
+  <meta name="theme-color" content="#0c0c0d" />
   <link rel="icon" type="image/png" href="assets/falsenow-logo.png" />
 
-  <!-- Typography: Modern Dark Cinema (Inter + Instrument Serif + JetBrains Mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-    rel="stylesheet"
-  />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&display=swap" rel="stylesheet" />
 
   <link rel="preload" as="image" href="assets/falsenow-logo.png" />
-  <link rel="preload" as="image" href="assets/falsenow-banner.png" />
-  <link rel="preload" as="image" href="assets/hero-horizon.jpg" />
-  <link rel="preload" as="image" href="assets/vault-edition.jpg" />
-  <link rel="preload" as="image" href="assets/observatory-backdrop.jpg" />
   <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/home.css" />
+  <link rel="stylesheet" href="styles/pages.css" />
 </head>
-<body>
+<body class="is-loading">
   <a href="#app-stage" class="skip-link">Skip to main content</a>
 
-  <!-- Scroll Progress Hairline & Subtle Architectural Grid -->
-  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
-  <div class="cosmos-grid" aria-hidden="true"></div>
-
-  <!-- ==================== TOP GLASS HEADER ==================== -->
   <header id="site-header" class="site-header">
     <div class="container header-inner">
-      <a href="#home" class="brand" aria-label="FalseNow Home">
+      <a href="#home" class="brand" data-route="home" aria-label="FalseNow Home">
         <span class="brand-orb">
-          <img src="assets/falsenow-logo.png" alt="FalseNow official emblem" class="brand-logo-img" />
+          <img src="assets/falsenow-logo.png" alt="" class="brand-logo-img" />
         </span>
         <span class="brand-lockup">
           <span class="brand-name">FalseNow</span>
@@ -73,33 +53,57 @@
         <a href="#partners" class="nav-item" data-route="partners">Partners</a>
       </nav>
 
-      <div class="header-cta">
-        <a href="#partners" class="nav-sponsor-link">Ask &amp; Sponsor</a>
-        <a
-          id="header-yt-subscribe"
-          href="https://www.youtube.com/@FalseNow?sub_confirmation=1"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn btn-amber btn-sm btn-shimmer"
-        >
+      <div class="header-actions">
+        <a href="#partners" class="header-link">Ask &amp; Sponsor</a>
+        <a id="header-yt-subscribe" href="https://www.youtube.com/@FalseNow?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm header-yt">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15.2V8.8L15.5 12 10 15.2Z"/></svg>
           <span>YouTube</span>
-          <svg width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="64" y1="192" x2="192" y2="64"/><polyline points="88 64 192 64 192 168"/></svg>
         </a>
+        <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+          <span></span><span></span>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== MAIN VIEW STAGE ==================== -->
+  <div id="mobile-menu" class="mobile-menu" aria-hidden="true">
+    <div class="container mobile-menu-inner">
+      <div class="mobile-menu-head">
+        <span class="mono-label">Menu</span>
+        <span class="mono-label">@FalseNow</span>
+      </div>
+      <nav class="mobile-menu-nav" aria-label="Mobile Navigation">
+        <a href="#home" class="mobile-nav-link" data-route="home"><span class="mobile-nav-num">01</span><span>Home</span></a>
+        <a href="#episodes" class="mobile-nav-link" data-route="episodes"><span class="mobile-nav-num">02</span><span>Episodes</span></a>
+        <a href="#codex" class="mobile-nav-link" data-route="codex"><span class="mobile-nav-num">03</span><span>Codex</span></a>
+        <a href="#vault" class="mobile-nav-link" data-route="vault"><span class="mobile-nav-num">04</span><span>The Vault</span></a>
+        <a href="#stack" class="mobile-nav-link" data-route="stack"><span class="mobile-nav-num">05</span><span>Studio Stack</span></a>
+        <a href="#partners" class="mobile-nav-link" data-route="partners"><span class="mobile-nav-num">06</span><span>Partners</span></a>
+      </nav>
+      <div class="mobile-menu-foot">
+        <div class="mobile-menu-meta">
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#terms">Terms</a>
+        </div>
+        <a href="https://www.youtube.com/@FalseNow?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="btn btn-gold mobile-menu-cta">
+          Subscribe on YouTube
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
   <main id="app-stage" class="view-stage" tabindex="-1"></main>
 
-  <!-- ==================== TRUST, POLICY & ADSENSE FOOTER ==================== -->
   <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand-col">
-          <a href="#home" class="brand">
+    <div class="container footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand-block">
+          <a href="#home" class="brand footer-brand" data-route="home">
             <span class="brand-orb">
-              <img src="assets/falsenow-logo.png" alt="FalseNow official emblem" class="brand-logo-img" />
+              <img src="assets/falsenow-logo.png" alt="" class="brand-logo-img" />
             </span>
             <span class="brand-lockup">
               <span class="brand-name">FalseNow</span>
@@ -110,7 +114,16 @@
             Original sci-fi dialogues exploring theoretical physics, higher dimensions, and consciousness. New episodes every 6 days.
           </p>
         </div>
+        <div class="footer-top-actions">
+          <a href="https://www.youtube.com/@FalseNow?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="btn btn-gold">
+            Subscribe on YouTube
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a>
+          <a href="#episodes" class="footer-watch-link">Watch the latest episode</a>
+        </div>
+      </div>
 
+      <div class="footer-grid">
         <div class="footer-col">
           <h3>Explore</h3>
           <ul class="footer-links">
@@ -128,11 +141,7 @@
             <li><a href="#partners">Partners &amp; Ask Anything</a></li>
             <li><a href="#about">About @FalseNow</a></li>
             <li><a href="#contact">Contact</a></li>
-            <li>
-              <a href="https://www.youtube.com/@FalseNow" target="_blank" rel="noopener noreferrer">
-                YouTube Channel
-              </a>
-            </li>
+            <li><a href="https://www.youtube.com/@FalseNow" target="_blank" rel="noopener noreferrer">YouTube channel <span aria-hidden="true">↗</span></a></li>
           </ul>
         </div>
 
@@ -155,60 +164,43 @@
     </div>
   </footer>
 
-  <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
-  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
-    <div class="mobile-bottom-grid">
-      <a href="#home" class="mobile-tab" data-route="home">
-        <svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M152 208V160a8 8 0 0 0-8-8h-32a8 8 0 0 0-8 8v48a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8V115.5a8 8 0 0 1 2.6-5.9l80-72.7a8 8 0 0 1 10.8 0l80 72.7a8 8 0 0 1 2.6 5.9V208a8 8 0 0 1-8 8H160a8 8 0 0 1-8-8Z"/></svg>
-        <span>Home</span>
-      </a>
-      <a href="#episodes" class="mobile-tab" data-route="episodes">
-        <svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="72 40 216 128 72 216 72 40"/></svg>
-        <span>Episodes</span>
-      </a>
-      <a href="#codex" class="mobile-tab" data-route="codex">
-        <svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="128" cy="128" r="96"/><path d="M36 96h184M36 160h184"/><ellipse cx="128" cy="128" rx="40" ry="96"/></svg>
-        <span>Codex</span>
-      </a>
-      <a href="#vault" class="mobile-tab" data-route="vault">
-        <svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="40" y="88" width="176" height="128" rx="12"/><path d="M92 88V64a36 36 0 0 1 72 0v24"/></svg>
-        <span>Vault</span>
-      </a>
-      <a href="#partners" class="mobile-tab" data-route="partners">
-        <svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="128 24 158 90 230 98 176 146 192 218 128 180 64 218 80 146 26 98 98 90 128 24"/></svg>
-        <span>Partners</span>
-      </a>
-    </div>
-  </nav>
-
-  <!-- ==================== NOTIFY ME ON DROP MODAL ==================== -->
-  <div id="notify-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="notify-modal-title" aria-describedby="notify-modal-desc" aria-hidden="true">
-    <div class="glass-panel modal-card">
-      <div class="modal-head">
-        <span class="meta-label frost">Premiere Notification</span>
-        <button id="close-notify-btn" type="button" class="btn btn-glass btn-sm" aria-label="Close premiere alert dialog">Close</button>
-      </div>
+  <div id="notify-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="notify-modal-title" aria-describedby="notify-modal-desc" aria-hidden="true">
+    <div class="modal-scrim" data-close-modal></div>
+    <div class="modal-card notify-card">
+      <button type="button" class="modal-close" data-close-modal aria-label="Close premiere alert dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <span class="mono-label gold">Premiere alerts</span>
       <h2 id="notify-modal-title" class="modal-title">Get notified when the next episode drops</h2>
       <p id="notify-modal-desc" class="modal-copy">
         Receive an email alert whenever a new @FalseNow episode premieres, along with the free Season 1 Lore &amp; Physics Dossier PDF.
       </p>
-      <form id="notify-form" class="modal-form" novalidate>
-        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
-        <div class="field-group">
-          <label for="notify-email-input" class="field-label">Email address <span class="req-mark" aria-hidden="true">*</span></label>
-          <input id="notify-email-input" type="email" name="email" autocomplete="email" required placeholder="you@domain.com" class="input-dark" aria-describedby="notify-email-error" />
+      <form id="notify-form" class="form-stack" novalidate>
+        <input type="text" name="_honey" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="field">
+          <label for="notify-email-input" class="field-label">Email address <span class="req">*</span></label>
+          <input id="notify-email-input" type="email" name="email" autocomplete="email" required placeholder="you@domain.com" class="input" aria-describedby="notify-email-error" />
           <p id="notify-email-error" class="field-error" role="alert"></p>
         </div>
-        <button type="submit" class="btn btn-amber btn-lg btn-shimmer">Send Premiere Alert</button>
+        <button type="submit" class="btn btn-gold btn-lg btn-block">
+          <span>Send premiere alert</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
       </form>
-      <div id="notify-compose-fallback" class="form-compose-host"></div>
+      <div id="notify-compose-fallback" class="compose-host"></div>
+      <p class="modal-footnote">Delivered directly via @FalseNow. Zero spam.</p>
     </div>
   </div>
 
+  <div id="lightbox" class="modal modal-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" aria-hidden="true"></div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/siteData.js"></script>
-  <script src="js/seo.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/siteData.js" defer></script>
+  <script src="js/seo.js" defer></script>
+  <script src="js/core.js" defer></script>
+  <script src="js/views.js" defer></script>
+  <script src="js/motion.js" defer></script>
+  <script src="js/app.js" defer></script>
 </body>
 </html>

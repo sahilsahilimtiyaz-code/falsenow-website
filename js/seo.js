@@ -27,7 +27,7 @@ window.FALSENOW_SEO = (function () {
     const finalDesc =
       description ||
       'Official studio hub of @FalseNow. Cinematic sci-fi dialogues exploring theoretical physics, higher dimensions, deep time, and consciousness.';
-    const finalImage = image || `${domain}/assets/hero-horizon.jpg`;
+    const finalImage = image || `${domain}/assets/falsenow-banner.png`;
 
     document.title = finalTitle;
     setMeta('meta[name="description"]', 'content', finalDesc);
