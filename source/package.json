@@ -1,0 +1,18 @@
+{
+  "name": "falsenow-site",
+  "version": "4.0.0",
+  "private": true,
+  "type": "module",
+  "description": "FalseNow — Sci-Fi & Theoretical Physics Studio. Immersive WebGL edition.",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "build:immersive": "node scripts/build-immersive.mjs",
+    "check": "node --check public/js/core.js && node --check public/js/views.js && node --check public/js/motion.js && node --check public/js/app.js && node scripts/validate.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "gsap": "3.15.1",
+    "three": "0.188.0"
+  }
+}
