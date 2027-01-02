@@ -75,9 +75,22 @@
     const loading = opts.eager ? 'eager' : 'lazy';
     return (
       '<img src="' + FN.thumbHigh(ep.id) + '" alt="' + esc(ep.title) + '"' + cls +
-      ' loading="' + loading + '" decoding="async" onerror="this.onerror=null;this.src=\'' + FN.thumbFallback(ep.id) + '\'">'
+      ' loading="' + loading + '" decoding="async" data-thumb-fallback="' + FN.thumbFallback(ep.id) + '">'
     );
   };
+
+  // Fallback thumbnail handling without inline event handlers.
+  document.addEventListener(
+    'error',
+    function (e) {
+      const img = e.target;
+      if (!img || img.tagName !== 'IMG' || !img.dataset || !img.dataset.thumbFallback) return;
+      const fallback = img.dataset.thumbFallback;
+      delete img.dataset.thumbFallback;
+      img.src = fallback;
+    },
+    true
+  );
 
   FN.facadeMarkup = function (ep, options) {
     const opts = options || {};
@@ -101,7 +114,7 @@
     if (oldIframe) oldIframe.remove();
     const iframe = document.createElement('iframe');
     iframe.src =
-      'https://www.youtube.com/embed/' + encodeURIComponent(id) +
+      'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) +
       '?autoplay=1&rel=0&modestbranding=1&playsinline=1' + start;
     iframe.title = title;
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -166,13 +179,18 @@
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('modal-open');
-    setTimeout(function () {
+    const focusFirst = function () {
       const target =
         modal.querySelector('input:not([type="hidden"]):not(.hp-field), textarea') ||
         modal.querySelector('.modal-close') ||
         modal;
       if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
-    }, 80);
+    };
+    setTimeout(focusFirst, 80);
+    // Some browsers ignore focus while the dialog is still transitioning in.
+    setTimeout(function () {
+      if (modal.classList.contains('open') && document.activeElement === modal._opener) focusFirst();
+    }, 380);
   };
 
   FN.closeDialog = function (modal) {

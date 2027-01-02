@@ -189,12 +189,12 @@
       '<section class="hero" aria-labelledby="hero-title">' +
       '<div class="container">' +
       '<div class="hero-top">' +
-      '<span>FalseNow · Sci-fi &amp; theoretical physics</span>' +
-      '<span>Season 01 / 2026</span>' +
+      '<span class="hero-eyebrow"><i class="hero-signal" aria-hidden="true"></i>FalseNow · Sci-fi &amp; theoretical physics</span>' +
+      '<span class="hero-season">Season 01 / 2026</span>' +
       '</div>' +
       '<div class="hero-grid">' +
       '<div class="hero-copy">' +
-      '<h1 class="hero-title" id="hero-title">What if everything you assume about reality is an <em>illusion</em>?</h1>' +
+      '<h1 class="hero-title" id="hero-title">What if everything you assume about reality is an <em>illusion?</em></h1>' +
       '<p class="hero-lead">Cinematic dialogues between Octavian and Vera unpacking Einstein’s Block Universe, 4D geometry, deep time, and consciousness—grounded in real physics.</p>' +
       '<div class="hero-actions">' +
       '<a href="https://www.youtube.com/watch?v=' + esc(featured.id) + '" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-lg">Watch the latest episode ' + icon('play', 13) + '</a>' +
@@ -203,10 +203,15 @@
       '<div class="hero-stats">' + heroStats + '</div>' +
       '</div>' +
       '<div class="hero-feature">' +
+      '<div class="hero-instrument" aria-hidden="true"><span class="hero-instrument-id">OBJ. 01</span><span class="hero-instrument-rule"></span><span>4D projection · Block universe</span></div>' +
       '<div class="hero-cover">' + FN.facadeMarkup(featured, { eager: true }) + '</div>' +
       '<div class="hero-cover-meta"><span>Latest episode · ' + esc(featured.code) + ' · ' + esc(featured.category) + '</span><span>' + esc(featured.viewsLabel) + '</span></div>' +
       '<h2 class="hero-cover-title"><a href="#episode/' + esc(featured.id) + '">' + esc(featured.title) + '</a></h2>' +
       '</div>' +
+      '</div>' +
+      '<div class="hero-foot">' +
+      '<button type="button" class="hero-scroll" id="hero-scroll-btn"><span class="hero-scroll-line" aria-hidden="true"></span><span>Scroll to explore</span></button>' +
+      '<span class="hero-coord" aria-hidden="true">RA 04h 12m / DEC −08° 24′ / EPOCH 2026</span>' +
       '</div>' +
       '</div>' +
       '</section>' +
@@ -294,6 +299,16 @@
         const compose = document.getElementById('notify-compose-fallback');
         if (compose) compose.innerHTML = '';
         FN.openDialog(modal, notifyBtn);
+      });
+    }
+
+    const heroScroll = document.getElementById('hero-scroll-btn');
+    if (heroScroll) {
+      heroScroll.addEventListener('click', function () {
+        const target = document.getElementById('home-films-title');
+        if (!target) return;
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
       });
     }
   };

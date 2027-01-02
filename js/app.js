@@ -176,12 +176,14 @@
     });
   }
 
-  function scrollTop(instant) {
-    try {
-      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    } catch (err) {
-      window.scrollTo(0, 0);
-    }
+  function scrollTop() {
+    const root = document.documentElement;
+    const prev = root.style.scrollBehavior;
+    // CSS scroll-behavior is smooth for in-page anchors. Route changes must jump
+    // instantly, otherwise ScrollTrigger.refresh() can pull the old offset back.
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    root.style.scrollBehavior = prev;
   }
 
   function renderRoute() {
@@ -231,11 +233,11 @@
     FN.bindAllForms(root);
     FN.bindSpotlights(root);
     FN.initReveals(root);
-    if (isHome) FN.motion.initHome();
 
     updateActiveNav(navKey);
     scrollTop(true);
     FN.motion.updateScroll();
+    if (typeof FN.motion.onRouteChange === 'function') FN.motion.onRouteChange(route, isHome);
   }
 
   let booted = false;
@@ -277,7 +279,11 @@
     initGlobalKeys();
     FN.motion.initScroll();
     FN.motion.initPointer();
+    FN.motion.initBoot();
+    FN.motion.initWebGL();
   }
+
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   window.addEventListener('hashchange', router);
 
